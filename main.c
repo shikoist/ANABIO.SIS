@@ -65,7 +65,7 @@ int count = 0;
 GrColor_t backColor;
 
 //int i, j, k, a, b, c;
-int i;
+//int i;
 
 Font fpsFont;
 char fpsString[80];
@@ -274,6 +274,8 @@ int read_version() {
 
 int main()
 {
+   int i = 0;
+
    // Here we will leave only the most necessary
    build = read_version();
    printf("Build number: %d\n", build);
@@ -345,9 +347,9 @@ int main()
    grDepthBufferFunction( GR_CMP_LEQUAL );
    grDepthMask(FXTRUE);
 
-   // grCullMode(GR_CULL_DISABLE); // All triangles are visible
+   grCullMode(GR_CULL_DISABLE); // All triangles are visible
    // grCullMode(GR_CULL_POSITIVE); // Visible triangles clockwise
-   grCullMode(GR_CULL_NEGATIVE); // Visible triangles counterclockwise - standard for Blender
+   // grCullMode(GR_CULL_NEGATIVE); // Visible triangles counterclockwise - standard for Blender
 
    delay(1);
 
@@ -398,9 +400,21 @@ int main()
       frame++;
 
       curr_ticks = dos_time;
-      delta_ticks = curr_ticks - prev_ticks;   // tick difference
+      delta_ticks = curr_ticks - prev_ticks;
+
       delta_time = (float)delta_ticks / frequency;   // seconds
       local_time += delta_time;
+      
+      // DIAG — СРАЗУ после local_time += delta_time
+      // {
+      //    static FILE* diag = NULL;
+      //    if (!diag) diag = fopen("DIAG.TXT", "w");
+      //    if (diag) {
+      //       fprintf(diag, "%.3f\n", local_time);
+      //       fflush(diag);
+      //    }
+      // }
+
       secondsConsole += delta_time;
 
       // To prevent frequent console output
@@ -444,12 +458,16 @@ int main()
       DrawTextF(&fpsFont, 8.0f, 8 + 16*6, COLOR_YELLOW, 
          "Mouse: %d | x: %d | y: %d", mouse.visible, mouse.x, mouse.y);
 
+      DrawTextF(&fpsFont, 8.0f, 8 + 16*7, COLOR_CYAN, 
+         "nan: %d, area: %d, oow: %d",
+         nan_count, skip_area_count, skip_oow_count);
+
       // Mouse?!
       // Draw a simple cross at the mouse position (to see that the coordinates are live)
       if (mouse.available) DrawTextF(&fpsFont, (float)mouse.x - 4, (float)mouse.y - 8, COLOR_WHITE, "+"); 
 
-      //grSstIdle();
-      grBufferSwap(0);
+      grSstIdle();
+      grBufferSwap(1);
       
       //delay(2);
 

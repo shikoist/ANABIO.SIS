@@ -5,6 +5,9 @@
 #include "primitiv.h"   // GrVertex, MAX_CUBE_VERTICES, and so on
 
 extern int triangles_drawn;
+extern int nan_count;
+extern int skip_area_count;
+extern int skip_oow_count;
 
 typedef struct {
     int num_vertices;

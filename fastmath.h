@@ -19,7 +19,7 @@ typedef struct {
 } Quaternion;
 
 extern float _sin_tab[FASTMATH_TABLE_SIZE];
-extern float _tan_tab[FASTMATH_TABLE_SIZE];
+//extern float _tan_tab[FASTMATH_TABLE_SIZE];
 
 void init_fast_math();
 

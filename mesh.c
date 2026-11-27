@@ -1,12 +1,12 @@
-// mesh.c - загрузка массивов вертексов из файлов
+// mesh.c - loading vertex arrays from files
 
-#define MAX_VERTICES 512
-#define MAX_FACES 512   // тройки индексов, т.е. треугольники * 3
+#define MAX_VERTICES 256
+#define MAX_FACES 256   // triples of indices, i.e. triangles * 3
 
-#define MAX_CLIP_VERTICES 16 * 3     // для клипинга
+#define MAX_CLIP_VERTICES 16 * 3     // for clipping
 #define MAX_OUTPUT_TRIANGLES 8 * 3
 
-// Функция оценки расстояния до плоскости
+// Function for evaluating distance to a plane
 // #define EVAL_PLANE(v) (plane[0] * (v).x + plane[1] * (v).y + plane[2] * (v).z + plane[3])
 
 #include <stdio.h>
@@ -20,11 +20,19 @@
 #include "mesh.h"
 
 static GrVertex viewVerts[MAX_VERTICES];
-static GrVertex tempVtx[MAX_VERTICES];
+//static GrVertex tempVtx[MAX_VERTICES];
 static GrVertex screen[3]; // Buffer for only one triangle
 int triangles_drawn;
 
-// On which side is the vertex located
+int nan_count = 0;
+int skip_area_count = 0;
+int skip_oow_count = 0;
+
+static GrVertex clipped[24];   // buffer for clipping in DrawMesh
+static GrVertex buf_a[8];      // buffers for ClipTriangleByFrustum
+static GrVertex buf_b[8];
+
+// Which side is the vertex located on
 float eval_plane_value(GrVertex v, float* plane) {
     return plane[0] * v.x + plane[1] * v.y + plane[2] * v.z + plane[3];
 }
@@ -38,29 +46,29 @@ int ClipTriangleByPlaneOld(GrVertex* output, GrVertex* v1, GrVertex* v2, GrVerte
     int num_output = 0;
     int tri_count = 0;
 
-    // Для каждой вершины запоминаем, с какой стороны плоскости она находится
+    // For each vertex, remember which side of the plane it is on
     float dist[3];
     int inside[3];
     int inside_count = 0;
 
     int i = 0;
     
-    // Конвертируем входные вершины
+    // Converting input vertices
     memcpy(&input[0], v1, sizeof(GrVertex));
     memcpy(&input[1], v2, sizeof(GrVertex));
     memcpy(&input[2], v3, sizeof(GrVertex));
     
-    // Копируем во временный массив
+    // Copying to a temporary array
     memcpy(verts, input, 3 * sizeof(GrVertex));
     
-    // Вычисляем вертиксы снаружи и внутри плоскости
+    // Calculating vertices outside and inside the plane
     for (i = 0; i < 3; i++) {
         dist[i] = eval_plane_value(input[i], plane);
-        inside[i] = (dist[i] >= 0);  // >= 0 значит внутри
+        inside[i] = (dist[i] >= 0);  // >= 0 means inside
         if (inside[i]) inside_count++;
     }
     
-    // Если все вершины внутри - возвращаем исходный треугольник
+    // If all vertices are inside - return original triangle
     if (inside_count == 3) {
         if (max_output_vertices >= 3) {
             memcpy(output, v1, sizeof(GrVertex));
@@ -76,7 +84,7 @@ int ClipTriangleByPlaneOld(GrVertex* output, GrVertex* v1, GrVertex* v2, GrVerte
         return 0;
     }
     
-    // Одна вершина внутри, две снаружи
+    // One vertex inside, two outside
     //      . |
     //        |  .
     //      . |
@@ -102,15 +110,15 @@ int ClipTriangleByPlaneOld(GrVertex* output, GrVertex* v1, GrVertex* v2, GrVerte
             }
         }
         
-        // Вычисляем точки пересечения ребер с плоскостью
+        // Calculating intersection points of edges with the plane
         t1 = dist[in_idx] / (dist[in_idx] - dist[out_idx[0]]);
         t2 = dist[in_idx] / (dist[in_idx] - dist[out_idx[1]]);
         
-        // Вычисляем точки пересечения
+        // Calculating intersection points
         InterpolateVertex3D(&i1, &input[in_idx], &input[out_idx[0]], t1);
         InterpolateVertex3D(&i2, &input[in_idx], &input[out_idx[1]], t2);
         
-        // Создаем один треугольник: v_inside, i1, i2
+        // Creating one triangle: v_inside, i1, i2
         if (max_output_vertices >= 3) {
             memcpy(output, &input[in_idx], sizeof(GrVertex));
             memcpy(output + 1, &i1, sizeof(GrVertex));
@@ -120,7 +128,7 @@ int ClipTriangleByPlaneOld(GrVertex* output, GrVertex* v1, GrVertex* v2, GrVerte
         return 0;
     }
     
-    // Две вершины внутри, одна снаружи
+    // Two vertices inside, one outside
     if (inside_count == 2) {
         GrVertex* v_in1 = NULL;
         GrVertex* v_in2 = NULL;
@@ -139,7 +147,7 @@ int ClipTriangleByPlaneOld(GrVertex* output, GrVertex* v1, GrVertex* v2, GrVerte
             }
         }
         
-        // Находим индексы
+        // Finding indices
         for (i = 0; i < 3; i++) {
             if (inside[i]) {
                 if (in_idx[0] == -1) in_idx[0] = i;
@@ -149,7 +157,7 @@ int ClipTriangleByPlaneOld(GrVertex* output, GrVertex* v1, GrVertex* v2, GrVerte
             }
         }
         
-        // Вычисляем точки пересечения
+        // Calculating intersection points
         t1 = dist[in_idx[0]] / (dist[in_idx[0]] - dist[out_idx]);
         t2 = dist[in_idx[1]] / (dist[in_idx[1]] - dist[out_idx]);
         
@@ -176,7 +184,7 @@ int ClipTriangleByPlaneOld(GrVertex* output, GrVertex* v1, GrVertex* v2, GrVerte
     return 0;
 }
 
-// Clip any polygon to a plane
+// (in view-space near_plane has normal (0,0,1) and d=-near)
 int ClipPolygonByPlane(GrVertex* output, GrVertex* input, int num_verts, float* plane, int max_output) {
     int i, out_n = 0;
     float d_prev, d_cur;
@@ -185,14 +193,14 @@ int ClipPolygonByPlane(GrVertex* output, GrVertex* input, int num_verts, float* 
     // если меньше трёх (не треугольник), возвращаем 0
     if (num_verts < 3 || max_output < 3) return 0; 
 
-    // Знак говорит, с какой стороны плоскости вершина:
-    // >= 0 — внутри (та сторона, куда смотрит нормаль),
+    // v2->r = 1.0f; v2->g = 0.0f; v2->b = 0.0f;
+    // v3->r = 1.0f; v3->g = 0.0f; v3->b = 0.0f;
     // < 0 — снаружи.
     d_prev = eval_plane_value(input[num_verts - 1], plane);
 
     // Идём по вершинам полигона. 
     // На каждой итерации обрабатываем ребро 
-    // (input[i-1], input[i]), где input[i-1] — 
+    // rendering of each clipped triangle
     // это та вершина, на которой мы остановились в прошлый раз 
     // (её расстояние хранится в d_prev). 
     // После обработки сдвигаем d_prev = d_cur, 
@@ -204,7 +212,7 @@ int ClipPolygonByPlane(GrVertex* output, GrVertex* input, int num_verts, float* 
         if (d_cur >= 0.0f) {
             
             if (d_prev < 0.0f) {
-                // ...и предыдущая снаружи — добавляем пересечение
+                // isnan
                 float t = d_prev / (d_prev - d_cur);
                 if (out_n >= max_output) return 0;
                 InterpolateVertex3D(&output[out_n++], 
@@ -234,7 +242,7 @@ int DropTriangleByPlane(GrVertex* v1, GrVertex* v2, GrVertex* v3, float* plane) 
     // Собираем массив из входных вершин
     GrVertex input[3];
     
-    // Для каждой вершины запоминаем, с какой стороны плоскости она находится
+    // screen[j].b = 0.0f;
     float dist[3];
     int inside[3];
     int inside_count = 0;
@@ -340,7 +348,7 @@ int ClipTriangleByFrustum(GrVertex* output, GrVertex* v1, GrVertex* v2, GrVertex
     // Достаточно буфера на 3 вершины на входе
     // и 4 на выходе за одну плоскость (треугольник + 1 точка = 4)
     // Но для 6 плоскостей накапливается — держим 3+3+1 с запасом.
-    GrVertex buf_a[8], buf_b[8];
+    //GrVertex buf_a[8], buf_b[8];
     GrVertex* src = buf_a;
     GrVertex* dst = buf_b;
     GrVertex* tmp;
@@ -419,6 +427,10 @@ void CopyVertex3D(GrVertex* dest, GrVertex* src) {
 void InterpolateVertex3D(GrVertex* out, GrVertex* v1, GrVertex* v2, float t) {
     int i;
 
+    if (!(t == t) || !(t < 1e30f && t > -1e30f)) {
+        t = 0.0f;   // или 1.0f
+    }
+
     out->x = v1->x + t * (v2->x - v1->x);
     out->y = v1->y + t * (v2->y - v1->y);
     out->z = v1->z + t * (v2->z - v1->z);
@@ -432,7 +444,10 @@ void InterpolateVertex3D(GrVertex* out, GrVertex* v1, GrVertex* v2, float t) {
     for (i = 0; i < GLIDE_NUM_TMU; i++) {
         out->tmuvtx[i].sow = v1->tmuvtx[i].sow + t * (v2->tmuvtx[i].sow - v1->tmuvtx[i].sow);
         out->tmuvtx[i].tow = v1->tmuvtx[i].tow + t * (v2->tmuvtx[i].tow - v1->tmuvtx[i].tow);
+        out->tmuvtx[i].oow = 1.0f;
     }
+
+
 }
 
 Mesh* LoadMeshFromOBJ(const char* filename) {
@@ -789,7 +804,7 @@ void DrawMesh(Mesh* mesh, Texture* texture, float pos_x, float pos_y, float pos_
     float model[16];
     float mv[16];              // Model * View — БЕЗ проекции
     //GrVertex viewVerts[MAX_VERTICES];   // вершины в view-space
-    GrVertex clipped[24];
+    //GrVertex clipped[24];
     int num_tris;
 
     if (!mesh || !mesh->grVertices) return;
@@ -1005,12 +1020,16 @@ void DrawMesh(Mesh* mesh, Texture* texture, float pos_x, float pos_y, float pos_
         // rendering of each clipped triangle
         for (t = 0; t < num_tris; t++) {
             GrVertex* tri = &clipped[t * 3];
-            GrVertex screen[3];
+            //GrVertex screen[3];
             int ok = 1;
+            float area = 0;
+            float dx1, dy1, dx2, dy2, dx3, dy3;
 
             for (j = 0; j < 3; j++) {
 
                 GrVertex clip;
+
+                
 
                 // NaN / Inf filter BEFORE any transformations
                 if (!(tri[j].x == tri[j].x) ||   // isnan
@@ -1028,6 +1047,15 @@ void DrawMesh(Mesh* mesh, Texture* texture, float pos_x, float pos_y, float pos_
                 //CopyVertex3D(&clip, &tri[j]);
                 ApplyMatrix(&clip, proj);   // даст x/w, y/w, z/w и oow=1/w
 
+                // NaN / Inf / денормализованный фильтр ПОСЛЕ proj
+                if (!(clip.x == clip.x) || !(clip.y == clip.y) ||
+                    !(clip.z == clip.z) || !(clip.oow == clip.oow) ||
+                    !(clip.oow < 1e30f && clip.oow > 1e-30f) ||
+                    !(clip.x < 1e30f && clip.x > -1e30f) ||
+                    !(clip.y < 1e30f && clip.y > -1e30f)) {
+                    ok = 0; break;
+                }
+
                 // Now clip.x and clip.y are already divided by w.
                 // For Glide, we need screen coordinates + oow for the W-buffer.
                 screen[j].x    = X_TO_SCREEN(clip.x, SCREEN_WIDTH);
@@ -1039,6 +1067,8 @@ void DrawMesh(Mesh* mesh, Texture* texture, float pos_x, float pos_y, float pos_
                 screen[j].g    = tri[j].g;
                 screen[j].b    = tri[j].b;
                 screen[j].a    = tri[j].a;
+
+                if (!(screen[j].ooz == screen[j].ooz)) screen[j].ooz = 1.0f;
 
                 // screen[j].r = 255.0f;
                 // screen[j].g = 0.0f;
@@ -1052,7 +1082,103 @@ void DrawMesh(Mesh* mesh, Texture* texture, float pos_x, float pos_y, float pos_
                     tri[j].tmuvtx[0].tow * clip.oow * texture->height;
                 screen[j].tmuvtx[0].oow = clip.oow;
 
-                if (screen[j].oow <= 0.0f) { ok = 0; break; }
+                // NaN-фильтр для sow/tow
+                if (!(screen[j].tmuvtx[0].sow == screen[j].tmuvtx[0].sow) ||
+                    !(screen[j].tmuvtx[0].tow == screen[j].tmuvtx[0].tow) ||
+                    !(screen[j].tmuvtx[0].sow < 1e30f && screen[j].tmuvtx[0].sow > -1e30f) ||
+                    !(screen[j].tmuvtx[0].tow < 1e30f && screen[j].tmuvtx[0].tow > -1e30f)) {
+                    ok = 0; break;
+                }
+
+                if (screen[j].oow <= 0.0f) {
+                    skip_oow_count++;
+                    ok = 0; 
+                    break;
+                }
+            }
+
+            if (!(screen[0].x == screen[0].x) || !(screen[1].x == screen[1].x) || !(screen[2].x == screen[2].x) ||
+                !(screen[0].oow == screen[0].oow) || !(screen[1].oow == screen[1].oow) || !(screen[2].oow == screen[2].oow)) {
+                printf("[NaN] triangle skipped\n");
+                nan_count++;
+                ok = 0;
+            }
+
+            // После цикла for(j=0; j<3; j++) и перед проверкой area:
+            dx1 = screen[1].x - screen[0].x;
+            dy1 = screen[1].y - screen[0].y;
+            dx2 = screen[2].x - screen[0].x;
+            dy2 = screen[2].y - screen[0].y;
+            dx3 = screen[2].x - screen[1].x;
+            dy3 = screen[2].y - screen[1].y;
+
+            // Если любая сторона слишком длинная (Voodoo зависает на клиппинге огромных треугольников)
+            if (fabs(dx1) > 10000.0f || fabs(dy1) > 10000.0f ||
+                fabs(dx2) > 10000.0f || fabs(dy2) > 10000.0f ||
+                fabs(dx3) > 10000.0f || fabs(dy3) > 10000.0f) {
+                skip_area_count++; // или заведите отдельный счетчик skip_long_count
+                ok = 0;
+            }
+
+            area = (screen[1].x - screen[0].x) * (screen[2].y - screen[0].y)
+                    - (screen[2].x - screen[0].x) * (screen[1].y - screen[0].y);
+            if (fabs(area) < 5.0f) {
+                ok = 0;   // вырожденный — пропускаем
+                skip_area_count++;
+            }
+
+            // Проверка на огромные координаты вершин (Voodoo зависает на них)
+            if (screen[0].x < -10000.0f || screen[0].x > 10000.0f ||
+                screen[1].x < -10000.0f || screen[1].x > 10000.0f ||
+                screen[2].x < -10000.0f || screen[2].x > 10000.0f ||
+                screen[0].y < -10000.0f || screen[0].y > 10000.0f ||
+                screen[1].y < -10000.0f || screen[1].y > 10000.0f ||
+                screen[2].y < -10000.0f || screen[2].y > 10000.0f) {
+                skip_area_count++;
+                ok = 0;
+            }
+
+            // Проверка на огромные текстурные координаты
+            if (screen[0].tmuvtx[0].sow < -10000.0f || screen[0].tmuvtx[0].sow > 10000.0f ||
+                screen[1].tmuvtx[0].sow < -10000.0f || screen[1].tmuvtx[0].sow > 10000.0f ||
+                screen[2].tmuvtx[0].sow < -10000.0f || screen[2].tmuvtx[0].sow > 10000.0f ||
+                screen[0].tmuvtx[0].tow < -10000.0f || screen[0].tmuvtx[0].tow > 10000.0f ||
+                screen[1].tmuvtx[0].tow < -10000.0f || screen[1].tmuvtx[0].tow > 10000.0f ||
+                screen[2].tmuvtx[0].tow < -10000.0f || screen[2].tmuvtx[0].tow > 10000.0f) {
+                skip_area_count++;
+                ok = 0;
+            }
+
+            // 1. Проверка 3D-площади (до проекции) — если треугольник вырожден в 3D
+            {
+                float e1x = tri[1].x - tri[0].x;
+                float e1y = tri[1].y - tri[0].y;
+                float e1z = tri[1].z - tri[0].z;
+                float e2x = tri[2].x - tri[0].x;
+                float e2y = tri[2].y - tri[0].y;
+                float e2z = tri[2].z - tri[0].z;
+                float nx = e1y * e2z - e1z * e2y;
+                float ny = e1z * e2x - e1x * e2z;
+                float nz = e1x * e2y - e1y * e2x;
+                float len_sq = nx*nx + ny*ny + nz*nz;
+                if (len_sq < 0.01f) {   // 3D-площадь слишком мала
+                    skip_area_count++;
+                    continue;
+                }
+            }
+
+            // 2. Проверка на "тощесть" треугольника (соотношение сторон)
+            // Если одна сторона намного длиннее других — Voodoo зависнет
+            {
+                float len1 = (screen[1].x - screen[0].x)*(screen[1].x - screen[0].x) + (screen[1].y - screen[0].y)*(screen[1].y - screen[0].y);
+                float len2 = (screen[2].x - screen[1].x)*(screen[2].x - screen[1].x) + (screen[2].y - screen[1].y)*(screen[2].y - screen[1].y);
+                float len3 = (screen[0].x - screen[2].x)*(screen[0].x - screen[2].x) + (screen[0].y - screen[2].y)*(screen[0].y - screen[2].y);
+                float max_len = len1 > len2 ? (len1 > len3 ? len1 : len3) : (len2 > len3 ? len2 : len3);
+                float min_len = len1 < len2 ? (len1 < len3 ? len1 : len3) : (len2 < len3 ? len2 : len3);
+                if (max_len > min_len * 10000.0f) { // треугольник слишком "тощий"
+                    skip_area_count++;
+                    continue;
+                }
             }
 
             if (!ok) continue;

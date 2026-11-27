@@ -86,6 +86,8 @@ void MatrixRotationX(float* m, float angle_rad)
 
     c = fast_cos(angle_rad);
     s = fast_sin(angle_rad);
+    // c = (float)cos((double)angle_rad);
+    // s = (float)sin((double)angle_rad);
 
     SET_MATRIX_VALUE(r, 1, 1,  c);
     SET_MATRIX_VALUE(r, 1, 2, -s);
@@ -104,6 +106,8 @@ void MatrixRotationY(float* m, float angle_rad)
 
     c = fast_cos(angle_rad);
     s = fast_sin(angle_rad);
+    // c = (float)cos((double)angle_rad);
+    // s = (float)sin((double)angle_rad);
 
     SET_MATRIX_VALUE(r, 0, 0,  c);
     SET_MATRIX_VALUE(r, 0, 2, s);
@@ -122,6 +126,8 @@ void MatrixRotationZ(float* m, float angle_rad)
 
     c = fast_cos(angle_rad);
     s = fast_sin(angle_rad);
+    // c = (float)cos((double)angle_rad);
+    // s = (float)sin((double)angle_rad);
 
     SET_MATRIX_VALUE(r, 0, 0,  c);
     SET_MATRIX_VALUE(r, 0, 1, -s);
@@ -201,46 +207,95 @@ void MatrixLookAt(float* m,
     float forward[3], side[3], up[3];
     float len;
 
-    // Filling the view matrix
     MatrixIdentity(m);
-    //MatrixTranslation(m, -camera_pos_x, -camera_pos_y, -camera_pos_z);
-    //MatrixTranslation(m, camera_pos_x, camera_pos_y, camera_pos_z);
 
-    // Calculating the direction of the view (forward = normalize(at - eye))
+    // === 1. forward = normalize(at - eye) ===
     forward[0] = look_at_x - camera_pos_x;
     forward[1] = look_at_y - camera_pos_y;
     forward[2] = look_at_z - camera_pos_z;
 
-    len = sqrt( forward[0]*forward[0] 
-              + forward[1]*forward[1] 
-              + forward[2]*forward[2]);
-    if (len > 0.00001f) {
+    len = sqrt(forward[0]*forward[0]
+             + forward[1]*forward[1]
+             + forward[2]*forward[2]);
+
+    if (len > 0.0001f) {
         forward[0] /= len;
         forward[1] /= len;
         forward[2] /= len;
+    } else {
+        // eye == at — смотрим вперёд по +Z, чтобы не было нулевого forward
+        forward[0] = 0.0f;
+        forward[1] = 0.0f;
+        forward[2] = 1.0f;
     }
 
-    // Calculating the right axis (side = normalize(cross(forward, up)))
+    // === 2. side = normalize(cross(forward, up_direction)) ===
     side[0] = forward[1] * up_direction_z - forward[2] * up_direction_y;
     side[1] = forward[2] * up_direction_x - forward[0] * up_direction_z;
     side[2] = forward[0] * up_direction_y - forward[1] * up_direction_x;
 
-    len = sqrt(side[0]*side[0] 
-             + side[1]*side[1] 
+    len = sqrt(side[0]*side[0]
+             + side[1]*side[1]
              + side[2]*side[2]);
-    if (len > 0.00001f) {
+
+    if (len > 0.0001f) {
         side[0] /= len;
         side[1] /= len;
         side[2] /= len;
+    } else {
+        // forward параллелен up_direction (камера смотрит ровно вверх/вниз).
+        // Выбираем произвольный side, перпендикулярный forward:
+        //   если forward не почти ±X — side = cross(forward, (1,0,0))
+        //   иначе               side = cross(forward, (0,0,1))
+        if (fabs(forward[0]) < 0.9f) {
+            // cross(forward, (1,0,0)) = (0, forward_z, -forward_y)
+            side[0] = 0.0f;
+            side[1] = forward[2];
+            side[2] = -forward[1];
+        } else {
+            // cross(forward, (0,0,1)) = (forward_y, -forward_x, 0)
+            side[0] = forward[1];
+            side[1] = -forward[0];
+            side[2] = 0.0f;
+        }
+
+        len = sqrt(side[0]*side[0]
+                 + side[1]*side[1]
+                 + side[2]*side[2]);
+        if (len > 0.0001f) {
+            side[0] /= len;
+            side[1] /= len;
+            side[2] /= len;
+        } else {
+            // совсем вырожденный случай — fallback
+            side[0] = 1.0f;
+            side[1] = 0.0f;
+            side[2] = 0.0f;
+        }
     }
 
-    // Recalculating up = cross(side, forward)
+    // === 3. up = normalize(cross(side, forward)) ===
     up[0] = side[1] * forward[2] - side[2] * forward[1];
     up[1] = side[2] * forward[0] - side[0] * forward[2];
     up[2] = side[0] * forward[1] - side[1] * forward[0];
 
-    
+    len = sqrt(up[0]*up[0]
+             + up[1]*up[1]
+             + up[2]*up[2]);
 
+    if (len > 0.0001f) {
+        up[0] /= len;
+        up[1] /= len;
+        up[2] /= len;
+    } else {
+        // side коллинеарен forward — не должно случиться после шага 2,
+        // но на всякий случай fallback
+        up[0] = 0.0f;
+        up[1] = 1.0f;
+        up[2] = 0.0f;
+    }
+
+    // === 4. Заполняем view матрицу ===
     SET_MATRIX_VALUE(m, 0, 0, side[0]);
     SET_MATRIX_VALUE(m, 0, 1, side[1]);
     SET_MATRIX_VALUE(m, 0, 2, side[2]);
@@ -252,34 +307,9 @@ void MatrixLookAt(float* m,
     SET_MATRIX_VALUE(m, 2, 0, -forward[0]);
     SET_MATRIX_VALUE(m, 2, 1, -forward[1]);
     SET_MATRIX_VALUE(m, 2, 2, -forward[2]);
-    // SET_MATRIX_VALUE(m, 2, 0, forward[0]);
-    // SET_MATRIX_VALUE(m, 2, 1, forward[1]);
-    // SET_MATRIX_VALUE(m, 2, 2, forward[2]);
 
-    // Moving the camera to the origin
+    // === 5. Перенос камеры в начало координат ===
     MatrixTranslation(m, -camera_pos_x, -camera_pos_y, -camera_pos_z);
-    //MatrixTranslation(m, camera_pos_x, camera_pos_y, camera_pos_z);
-
-    // === TRANSFORMATION: view = Translate(-eye) * Rotation ===
-    // last row = [ -eye·side, -eye·up, eye·forward, 1 ]
-    // SET_MATRIX_VALUE(m, 0, 3, 0.0f);
-    // SET_MATRIX_VALUE(m, 1, 3, 0.0f);
-    // SET_MATRIX_VALUE(m, 2, 3, 0.0f);
-    // SET_MATRIX_VALUE(m, 3, 0, -(side[0]    * camera_pos_x   
-    //                           + side[1]    * camera_pos_y 
-    //                           + side[2]    * camera_pos_z));
-    // SET_MATRIX_VALUE(m, 3, 1, -(up[0]      * camera_pos_x   
-    //                           + up[1]      * camera_pos_y 
-    //                           + up[2]      * camera_pos_z));
-    // SET_MATRIX_VALUE(m, 3, 2,  (forward[0] * camera_pos_x   
-    //                           + forward[1] * camera_pos_y 
-    //                           + forward[2] * camera_pos_z));
-    // SET_MATRIX_VALUE(m, 3, 3, 1.0f);
-    
-    // SET_MATRIX_VALUE(m, 3, 0, -camera_pos_x);
-    // SET_MATRIX_VALUE(m, 3, 1, -camera_pos_y);
-    // SET_MATRIX_VALUE(m, 3, 2, -camera_pos_z);
-    // SET_MATRIX_VALUE(m, 3, 3, 1.0f);
 }
 
 // New, corrected version of MatrixLookAt for Row-Major and left-handed coordinate system
@@ -413,6 +443,17 @@ void ApplyMatrix(GrVertex* v, const float* mat)
     // v->z = new_z;
     //v->oow = 1.0f / new_w;
     //v->z = 1.0f / v->ooz;
+
+    // === NaN / Inf / денормализованный фильтр ===
+    if (!(v->x == v->x) || !(v->y == v->y) || !(v->z == v->z) || !(v->oow == v->oow) ||
+        !(v->x < 1e30f && v->x > -1e30f) ||
+        !(v->y < 1e30f && v->y > -1e30f) ||
+        !(v->z < 1e30f && v->z > -1e30f) ||
+        !(v->oow < 1e30f && v->oow > 1e-30f)) {
+        // NaN, Inf, или денормализованное oow — помечаем как невидимую
+        v->oow = -1.0f;
+        return;
+    }
 }
 
 void VertexToScreen(GrVertex* inputVertex, GrVertex* outputVertex)

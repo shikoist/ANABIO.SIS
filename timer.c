@@ -25,7 +25,10 @@ volatile unsigned long dos_time = 0;
 void interrupt timer_interrupt_handler() {
     // We need to call the old handler
     // once the new number of times
-    if (dos_time % MULTIPLIER == 0) {
+    // if (dos_time % MULTIPLIER == 0) {
+    //     old_timer_interrupt();
+    // }
+    if ((dos_time & (MULTIPLIER - 1)) == 0) {
         old_timer_interrupt();
     }
     // we will take this value in the main working loop

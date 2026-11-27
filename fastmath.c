@@ -4,7 +4,7 @@
 #include "FASTMATH.H"
 
 float _sin_tab[FASTMATH_TABLE_SIZE];
-float _tan_tab[FASTMATH_TABLE_SIZE];
+//float _tan_tab[FASTMATH_TABLE_SIZE];
 const float rad_to_idx = (float)FASTMATH_TABLE_SIZE / FASTMATH_TWO_PI;
 
 // Call once in main()
@@ -14,7 +14,7 @@ void init_fast_math()
     for (i = 0; i < FASTMATH_TABLE_SIZE; i++) {
         double rad = (double)i * (FASTMATH_TWO_PI / FASTMATH_TABLE_SIZE);
         _sin_tab[i] = (float)sin(rad);
-        _tan_tab[i] = (float)tan(rad);
+        //_tan_tab[i] = (float)tan(rad);
     }
 }
 
@@ -86,6 +86,12 @@ void quat_from_euler(Quaternion* q, float pitch, float yaw, float roll) {
     sp = fast_sin(pitch * 0.5f);
     cr = fast_cos(roll  * 0.5f);
     sr = fast_sin(roll  * 0.5f);
+    // cy = (float)cos((double)yaw   * 0.5f);
+    // sy = (float)sin((double)yaw   * 0.5f);
+    // cp = (float)cos((double)pitch * 0.5f);
+    // sp = (float)sin((double)pitch * 0.5f);
+    // cr = (float)cos((double)roll  * 0.5f);
+    // sr = (float)sin((double)roll  * 0.5f);
     
     // Composition: yaw first, then pitch, then roll (order matters)
     // Can compose in one step, but easier to multiply three quaternions.

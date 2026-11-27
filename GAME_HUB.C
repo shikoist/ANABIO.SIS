@@ -29,7 +29,7 @@ Texture floorTexture;
 Texture wallTexture;
 Texture ceilTexture;
 
-int i, j, a, b;
+//int i, j, a, b;
 
 Mesh* cubeMesh;
 Mesh* tableMesh;
@@ -37,7 +37,7 @@ Mesh* floorMesh;
 Mesh* wallMesh;
 Mesh* ceilMesh;
 
-Sound synth;
+Sound synth2;
 
 int game_hub_start() {
 
@@ -47,7 +47,7 @@ int game_hub_start() {
    wallTexture.tmu = 0;
    ceilTexture.tmu = 0;
 
-   if (load_wav("MUSIC/SYNTH.WAV", &synth) != 0) return -1;
+   if (load_wav("MUSIC/SYNTH.WAV", &synth2) != 0) return -1;
 
    //mixer_play_sound_ex(-1, &synth, 1, 0);
 
@@ -133,6 +133,9 @@ int game_hub_start() {
 }
 
 int game_hub_update() {
+
+   float angle = fmod(local_time * 20.0f, 360.0f);   // в градусах, [0, 360)
+
    if (key_states[KEY_ESCAPE]) return -2; // ESC
    
    // To be pressed only once for F6
@@ -187,14 +190,25 @@ int game_hub_update() {
       key_states_prev[KEY_F7] = 0;
    }
 
-   RotateCameraAroundPos(
-      0, 2.5f, 0,
-      6.0f, local_time * 20);
+//   RotateCameraAroundPos(0, 2.5f, 0, 6.0f, local_time * 20);
+   //RotateCameraAroundPos(0, 2.5f, 0, 6.0f, 0.0f);   // фиксированный угол   
+   RotateCameraAroundPos(0, 2.5f, 0, 6.0f, angle);
    
 
    // Update view and proj matrix
    // with new camera movement and rotation data
    UpdateMatricesViewProj();
+
+   // {
+   //    static FILE* diag = NULL;
+   //    if (!diag) diag = fopen("DIAG.TXT", "w");
+   //    fprintf(diag, "%.3f pos(%.4f %.4f %.4f) yaw %.4f pitch %.4f tris %d\n",
+   //             local_time,
+   //             camera.pos_x, camera.pos_y, camera.pos_z,
+   //             camera.yaw, camera.pitch,
+   //             triangles_drawn);
+   //    fflush(diag);
+   // }
 
    update_lights(); 
 
@@ -227,7 +241,7 @@ int game_hub_clear() {
    }
 
    // More safer
-   if (synth.data)    { free(synth.data);    synth.data = NULL; }
+   if (synth2.data)    { free(synth2.data);    synth2.data = NULL; }
    
    return 1;
 }

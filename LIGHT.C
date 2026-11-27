@@ -13,6 +13,7 @@
 #include "light.h"
 #include "matrix.h"   /* for view[] and ApplyMatrix-like transforms */
 
+//int lighting_mode = LIGHTING_NONE;
 int lighting_mode = LIGHTING_FLAT;
 
 /* Ambient — a small amount so nothing is ever completely black. */
@@ -111,6 +112,11 @@ void calc_vertex_lighting(float nx, float ny, float nz,
     float cb = ambient_b;
     int   i;
 
+    if (!(nx == nx) || !(ny == ny) || !(nz == nz)) {
+        *out_r = *out_g = *out_b = 255.0f;
+        return;
+    }
+
     for (i = 0; i < MAX_LIGHTS; i++) {
         Light* L = &lights[i];
 
@@ -170,6 +176,11 @@ void calc_vertex_lighting(float nx, float ny, float nz,
     // *out_r = cr;
     // *out_g = cg;
     // *out_b = cb;
+
+    // If Nan
+    if (cr != cr) cr = 0.0f;  // NaN
+    if (cg != cg) cg = 0.0f;
+    if (cb != cb) cb = 0.0f;
 
     *out_r = cr * 255.0f;
     *out_g = cg * 255.0f;

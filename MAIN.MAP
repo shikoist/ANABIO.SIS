@@ -1,0 +1,2010 @@
+Open Watcom Linker Version 2.0 beta Aug 20 2026 02:13:36 (32-bit)** EXPERIMENTAL (HLL) ** 
+Copyright (c) 2002-2026 The Open Watcom Contributors. All Rights Reserved.
+Portions Copyright (c) 1985-2002 Sybase, Inc. All Rights Reserved.
+Created on:       26/11/27 21:12:16
+Executable Image: MAIN.EXE
+creating a DOS/4G executable
+
+
+                        +------------+
+                        |   Groups   |
+                        +------------+
+
+Group                           Address              Size
+=====                           =======              ====
+
+CGROUP                          0002:00000000        00018c38
+DLLCODEGROUP                    0003:00000000        00000048
+DGROUP                          0004:00000000        0001d5bf
+
+
+
+                        +--------------+
+                        |   Segments   |
+                        +--------------+
+
+Segment                Class          Group          Address         Size
+=======                =====          =====          =======         ====
+
+BEGTEXT                CODE           AUTO           0001:00000000   00000010
+_TEXT                  CODE           CGROUP         0002:00000000   00017d34
+ENTRYNAMES             CODE           CGROUP         0002:00017d34   00000a70
+ENTRYTHUNKS            CODE           CGROUP         0002:000187a4   0000028a
+ENTRYTABLE             CODE           CGROUP         0002:00018a30   00000208
+DLLCODE16              CODE           DLLCODEGROUP   0003:00000000   00000048
+_NULL                  BEGDATA        DGROUP         0004:00000000   00000004
+_AFTERNULL             BEGDATA        DGROUP         0004:00000004   00000000
+CONST                  DATA           DGROUP         0004:00000004   00001624
+CONST2                 DATA           DGROUP         0004:00001628   000001bc
+_DATA                  DATA           DGROUP         0004:000017e4   00000959
+XIB                    DATA           DGROUP         0004:0000213e   00000000
+XI                     DATA           DGROUP         0004:0000213e   00000042
+XIE                    DATA           DGROUP         0004:00002180   00000000
+YIB                    DATA           DGROUP         0004:00002180   00000000
+YI                     DATA           DGROUP         0004:00002180   00000024
+YIE                    DATA           DGROUP         0004:000021a4   00000000
+TIB                    DATA           DGROUP         0004:000021a4   00000000
+TI                     DATA           DGROUP         0004:000021a4   00000000
+TIE                    DATA           DGROUP         0004:000021a4   00000000
+DATA                   DATA           DGROUP         0004:000021a4   00000310
+_BSS                   BSS            DGROUP         0004:000024c0   0000b0fc
+BSS                    BSS            DGROUP         0004:0000d5bc   00000000
+STACK                  STACK          DGROUP         0004:0000d5c0   0000ffff
+
+
+                        +----------------+
+                        |   Memory Map   |
+                        +----------------+
+
+* = unreferenced symbol
++ = symbol only referenced locally
+
+Address        Symbol
+=======        ======
+
+Module: LIGHT.OBJ(LIGHT.OBJ)
+0002:00000000  init_lights
+0002:0000018d  update_lights
+0002:000001f9  calc_vertex_lighting
+0004:000017e4  lighting_mode
+0004:000017e8  ambient_r
+0004:000017ec  ambient_g
+0004:000017f0  ambient_b
+0004:000017f4  num_lights
+0004:000024c0  lights
+Module: GAME_HUB.OBJ(GAME_HUB.OBJ)
+0002:00000450  game_hub_start
+0002:0000068a  game_hub_update
+0002:000008b8* game_hub_clear
+0004:00002700+ synth2
+0004:00002710+ ceilTexture
+0004:00002838+ floorTexture
+0004:00002960+ cubeTexture
+0004:00002a88+ tableTexture
+0004:00002bb0+ wallTexture
+0004:00002cd8+ floorMesh
+0004:00002cdc+ wallMesh
+0004:00002ce0+ ceilMesh
+0004:00002ce4+ cubeMesh
+0004:00002ce8+ tableMesh
+Module: GAME_00.OBJ(GAME_00.OBJ)
+0004:000017f8+ someModelName
+0004:00001808* moveZ
+0004:0000180c* moveZ_plus
+0004:00001810* current_texture
+0004:00001814* stop
+0004:00001818+ camera_rotation_speed
+0004:0000181c+ camera_speed
+0004:00001820* field_size
+0004:00001824* field_size_half
+0004:00001828+ player_shoots
+0004:0000182c+ door_opened
+0002:0000094c* game_00_start
+0002:00000a6c* game_00_update
+0002:00000e60  game_00_clear
+0004:00001830+ explosion_happens
+0004:00001834* player_shoots_time
+0004:00001838* player_shoots_time_rate
+0004:0000183c* door_opened_time
+0004:00001840* door_opened_time_rate
+0004:00001844* explosion_happens_time
+0004:00001848* explosion_happens_time_rate
+0004:00002cec+ gunshot
+0004:00002cfc+ explosion
+0004:00002d0c+ door
+0004:00002d1c+ synth
+0004:00002d2c+ upbeat
+0004:00002d3c+ testTexture
+0004:00002e64+ angleZ
+0004:00002e68+ angleY
+0004:00002e6c+ angleX
+0004:00002e70* max_tmu_memory
+0004:00002e7c+ someMesh
+Module: GAME_01.OBJ(GAME_01.OBJ)
+0002:00000f26* game_01_start
+0002:00000f31  game_01_update
+0002:00000f3c* game_01_clear
+Module: SOUND.OBJ(SOUND.OBJ)
+0004:00002e80+ streams
+0004:00002fe0+ mix_buffer
+0004:00003fe0+ phys
+0004:00003fe4* bytes_to_play
+0004:0000184c+ sb_port
+0004:00001850+ sb_irq_number
+0004:00001851+ sb_dma
+0004:00001852+ sb_type
+0004:00001853+ dsp_version
+0004:00001857* current_dma_target_ptr
+0004:0000185b  dma_buffers
+0004:00001863  dma_selectors
+0004:00001867  dma_segments
+0004:0000186b+ current_buffer
+0004:0000186f+ next_buffer
+0004:00001873* buffer_times
+0004:00001877+ playing_final_chunk
+0004:0000187b  first_run
+0004:0000187f+ is_playing
+0004:00001883+ dma_block_finished_flag
+0004:00001887* playing_buffer
+0004:0000188b* free_buffer
+0004:0000188f  counter
+0004:00001893  irq_debug_last_status
+0004:00001894  irq_debug_read_data
+0002:00000f47  mixer_init
+0002:0000101d  mixer_stop
+0002:0000105c  mixer_free_channel
+0002:00001074+ find_free_channel
+0002:000010e9  mixer_play_sound_ex
+0002:000011a4  mixer_set_pan
+0002:000011eb* mixer_set_volume_stereo
+0002:00001226+ mixer_mix
+0002:00001374  mixer_process
+0002:000013ae  setup_sound_blaster
+0002:00001513+ irq_handler
+0002:000015e2  setup_irq_handler
+0002:0000166e  cleanup_irq_handler
+0002:000016f9  alloc_low_dos_memory
+0002:00001795+ free_low_dos_memory
+0002:000017fe+ dsp_reset
+0002:000018c6+ dsp_write
+0002:00001926+ dsp_read
+0002:0000197a+ set_sb_sample_rate
+0002:00001a85+ get_dsp_version
+0002:00001ade* dsp_set_stereo
+0002:00001b25+ setup_dma_controller_only
+0002:00001c1a+ setup_dma_for_buffer
+0002:00001c53+ fill_buffer
+0002:00001d04* swap_buffers
+0002:00001d63* show_progress
+0002:00001e64  cleanup_buffers
+0002:00001ead  sb_stop_playback
+0002:00001ece  load_wav
+0002:000020d4* test_sound_generator
+0002:000021e3* test_stereo
+0004:0000189b+ wav_data_size
+0004:0000189f+ wav_data
+0004:00003fec+ page
+0004:00003ff0+ offset
+Module: MOUSE.OBJ(MOUSE.OBJ)
+0002:0000252b  mouse_init
+0002:00002654  mouse_update
+0002:0000277f* mouse_button_pressed
+0002:000027bf* mouse_button_down
+0002:000027f8+ mouse_show
+0002:00002836* mouse_hide
+0002:00002872  mouse_shutdown
+0004:000018a4  mouse
+Module: KEYBOARD.OBJ(KEYBOARD.OBJ)
+0002:00002886+ keyboard_handler
+0002:00002916  keyboard_init
+0002:0000295b  keyboard_shutdown
+0004:00003ff4  key_states
+0004:00004074  key_states_prev
+Module: CAMERA.OBJ(CAMERA.OBJ)
+0002:000029a4  SetupCamera
+0002:00002a46* ExtractFrustumPlanes
+0002:00002b90  UpdateMatricesViewProj
+0002:00002d5a* RotateCameraAroundWorld
+0002:00002d95  RotateCameraAroundLocal
+0002:00002e1a  RotateCameraAroundPos
+0002:00002f31* MoveCameraWorld
+0002:00002f6c  MoveCameraLocal
+0002:00003072+ SetupViewSpaceFrustum
+0004:000040f4  proj
+0004:00004134  view
+0004:00004174  frustum
+0004:000041d4  camera
+Module: OBJECT.OBJ(OBJECT.OBJ)
+0002:00003147* InitObjectSystem
+0002:00003154* CreateObject
+Module: MESH.OBJ(MESH.OBJ)
+0002:00003171+ eval_plane_value
+0002:000031a7+ ClipTriangleByPlaneOld
+0002:000035f8+ ClipPolygonByPlane
+0002:0000377e+ DropTriangleByPlane
+0002:00003861* ClipTriangleByFrustumOld
+0002:00003a76+ ClipTriangleByFrustum
+0002:00003b95* DropTriangleByFrustum
+0002:00003c56* CopyVertex3D
+0002:00003c75+ InterpolateVertex3D
+0002:00003d8e  LoadMeshFromOBJ
+0002:00004907  UnloadMesh
+0002:000049c4  DrawMesh
+0004:000018e0  nan_count
+0004:000018e4  skip_area_count
+0004:000018e8  skip_oow_count
+0004:00008824  triangles_drawn
+Module: TIMER.OBJ(TIMER.OBJ)
+0002:00005b42+ timer_interrupt_handler
+0002:00005b82+ set_timer_divider
+0002:00005bd0  timer_shutdown
+0002:00005bfe  timer_init
+0004:000018ec  dos_time
+0004:00008828+ old_timer_interrupt
+Module: FILE.OBJ(FILE.OBJ)
+0002:00005c35  FileExists
+Module: TEXTURE.OBJ(TEXTURE.OBJ)
+0002:00005c65  LoadTexture
+Module: TEXT.OBJ(TEXT.OBJ)
+0002:00005e4e  LoadFont
+0002:00005fa2  DrawText
+0002:00006225  DrawTextF
+Module: PRIMITIV.OBJ(PRIMITIV.OBJ)
+0002:00006332  generate_base_models
+0002:000067aa* DrawTexturedCubeAt
+0002:00006ad6* ClipLine
+0002:00006b78+ ClipLineLiangBarsky
+0002:00006cf3* DrawWorldGridAndAxes
+0004:00008830+ cube_model
+Module: MATRIX.OBJ(MATRIX.OBJ)
+0002:000073aa  MatrixIdentity
+0002:000073e3  MatrixMultiply
+0002:00007465  MatrixTranslation
+0002:000074aa+ MatrixRotationX
+0002:00007529+ MatrixRotationY
+0002:0000758c+ MatrixRotationZ
+0002:000075fa  MatrixEulerRotation
+0002:0000765c  MatrixScale
+0002:00007690  MatrixProjection
+0002:00007722* MatrixLookAt
+0002:000079ee* MatrixLookAt2
+0002:00007bf7* MatrixPrint
+0002:00007c57  ApplyMatrix
+0002:00007ddb  VertexToScreen
+0002:00007e4d* VertexToScreen2
+Module: FASTMATH.OBJ(FASTMATH.OBJ)
+0002:00007e92  init_fast_math
+0002:00007ec6  fast_sin
+0002:00007ef8  fast_cos
+0002:00007f11  quat_identity
+0002:00007f3b  quat_multiply
+0002:00007fcd  quat_normalize
+0002:00008047  quat_rotate_vector
+0002:000080fb  quat_from_euler
+0004:00001688+ rad_to_idx
+0004:000090a0+ _sin_tab
+Module: MAIN.OBJ(MAIN.OBJ)
+0002:00008248* selftest_and_exit
+0002:00008c41+ safe_shutdown
+0002:00008c76* GetFreeMemory
+0002:00008c85+ read_version
+0002:00008ce1  main
+0004:000018fc+ build
+0004:00001900+ current_screen
+0004:00001904+ num_tmu
+0004:00001908+ frame
+0004:0000190c+ exit_now
+0004:00001910  local_time
+0004:00001914+ secondsConsole
+0004:00001918* count
+0004:0000d0a0+ fpsFont
+0004:0000d1c8+ fpsString
+0004:0000d218+ backColor
+0004:0000d21c+ curr_ticks
+0004:0000d220+ delta_ticks
+0004:0000d224+ prev_ticks
+0004:0000d228+ hwconfig
+0004:0000d2bc+ f1
+0004:0000d2c0+ f2
+0004:0000d2c4+ frequency
+0004:0000d2c8  delta_time
+Module: C:\WATCOM\lib386\dos\clib3s.lib(stk)
+0002:00009283* __STK
+0002:00009287  __CHK
+0002:00009280* __GRO
+0002:000092ad* __STKOVERFLOW
+Module: C:\WATCOM\lib386\math387s.lib(sqrt87)
+0002:000092bc* sqrt
+0002:000092f8* IF@SQRT
+0002:000092f8  IF@DSQRT
+0002:000092fa* __@DSQRT
+Module: C:\WATCOM\lib386\dos\clib3s.lib(fltused.c)
+0004:00001930  _fltused_
+Module: C:\WATCOM\lib386\dos\emu387.lib(386inite.asm)
+0002:00009340  __init_387_emulator
+0002:00009345* __fini_387_emulator
+Module: C:\WATCOM\lib386\dos\clib3s.lib(_8087)
+0004:00001934  __8087
+0004:00001935  __real87
+Module: C:\WATCOM\lib386\dos\clib3s.lib(printf.c)
+0002:00009350  printf
+Module: C:\WATCOM\lib386\math387s.lib(fmod87)
+0002:00009383* fmod
+0002:00009368  IF@DFMOD
+0002:00009368* IF@FMOD
+Module: C:\WATCOM\lib386\dos\clib3s.lib(nfree.c)
+0002:000093a0  free
+0002:000093b0  _nfree
+0004:0000d2cc  __MiniHeapFreeRover
+Module: C:\WATCOM\lib386\dos\clib3s.lib(rand.c)
+0002:00009490  rand
+0002:000094c0  srand
+Module: C:\WATCOM\lib386\dos\clib3s.lib(memset.c)
+0002:000094e0  memset
+Module: C:\WATCOM\lib386\dos\clib3s.lib(outp.c)
+0002:00009500  outp
+Module: C:\WATCOM\lib386\dos\clib3s.lib(delay.c)
+0002:00009510  delay
+Module: C:\WATCOM\lib386\dos\clib3s.lib(getenv.c)
+0002:000095f0  getenv
+Module: C:\WATCOM\lib386\dos\clib3s.lib(puts.c)
+0002:000096a0  puts
+Module: C:\WATCOM\lib386\dos\clib3s.lib(sscanf.c)
+0002:00009710+ vsscanf
+0002:00009750  sscanf
+Module: C:\WATCOM\lib386\dos\clib3s.lib(cstart)
+0001:00000003* ___begtext
+0004:00000000* __nullarea
+0004:0000193c  __D16Infoseg
+0004:0000193e  __x386_zero_base_selector
+0002:00009768  _cstart_
+0002:0000995d  __exit
+0002:0000995f  __do_exit_with_msg_
+0002:00009a28  __GETDS
+0002:00009a28  __GETDSStart_
+0002:00009a33  __GETDSEnd_
+Module: C:\WATCOM\lib386\dos\clib3s.lib(inp.c)
+0002:00009a40  inp
+Module: C:\WATCOM\lib386\dos\clib3s.lib(d_getvec.c)
+0002:00009a50  _dos_getvect
+Module: C:\WATCOM\lib386\dos\clib3s.lib(d_setvec.c)
+0002:00009a90  _dos_setvect
+Module: C:\WATCOM\lib386\dos\clib3s.lib(int386.c)
+0002:00009ad0  int386
+Module: C:\WATCOM\lib386\math387s.lib(fchop87)
+0002:00009afc  __CHP
+Module: C:\WATCOM\lib386\dos\clib3s.lib(memcpy.c)
+0002:00009b20  memcpy
+Module: C:\WATCOM\lib386\dos\clib3s.lib(iob.c)
+0004:00001940  __iob
+0004:0000d2d0  __OpenStreams
+0004:0000d2d4  __ClosedStreams
+Module: C:\WATCOM\lib386\dos\clib3s.lib(fputc.c)
+0002:00009b50  fputc
+Module: C:\WATCOM\lib386\dos\clib3s.lib(fflush.c)
+0002:00009c30  fflush
+Module: C:\WATCOM\lib386\dos\clib3s.lib(fopen.c)
+0002:00009c50+ __open_flags
+0002:00009e50+ _fsopen
+0002:00009eb0  fopen
+0002:00009f40* freopen
+Module: C:\WATCOM\lib386\dos\clib3s.lib(fread.c)
+0002:00009fa0  fread
+Module: C:\WATCOM\lib386\dos\clib3s.lib(strncmp.c)
+0002:0000a160  strncmp
+Module: C:\WATCOM\lib386\dos\clib3s.lib(fclose.c)
+0002:0000a1a0  __doclose
+0002:0000a250  __shutdown_stream
+0002:0000a280  fclose
+0004:0000d2d8+ __RmTmpFileFn
+Module: C:\WATCOM\lib386\dos\clib3s.lib(nmalloc.c)
+0002:0000a2b0  malloc
+0002:0000a2c0  _nmalloc
+0004:00001b48  __nheapbeg
+0004:00001b4c  __MiniHeapRover
+0004:00001b50  __LargestSizeB4MiniHeapRover
+Module: C:\WATCOM\lib386\math387s.lib(trig87)
+0002:0000a408* sin
+0002:0000a3f5* cos
+0002:0000a430* tan
+0002:0000a3b4* IF@COS
+0002:0000a3b4  IF@DCOS
+0002:0000a3be* IF@SIN
+0002:0000a3be  IF@DSIN
+0002:0000a41b* IF@TAN
+0002:0000a41b  IF@DTAN
+Module: C:\WATCOM\lib386\math387s.lib(atan87)
+0002:0000a46e* atan
+0002:0000a481* atan2
+0002:0000a444* IF@ATAN
+0002:0000a444* IF@DATAN
+0002:0000a459* IF@ATAN2
+0002:0000a459  IF@DATAN2
+Module: C:\WATCOM\lib386\dos\clib3s.lib(fgets.c)
+0002:0000a4a0  fgets
+Module: C:\WATCOM\lib386\dos\clib3s.lib(strcspn.c)
+0002:0000a520  strcspn
+Module: C:\GLIDE243\Lib\Dos\Stack\GLIDE2X.lib(glimport.asm)
+0002:000188f8* _GRSSTSCREENWIDTH@0
+0002:000188ee* _GRSSTRESETPERFSTATS@0
+0002:00018a10* _GUTEXGETCURRENTMIPMAP@4
+0002:00018902* _GRSSTSTATUS@0
+0002:0001899d* _GUCOLORCOMBINEFUNCTION@4
+0002:0001884e  _grDrawTriangle@12
+0002:00018966* _GRTEXMIPMAPMODE@12
+0002:000189c5* _GUFOGGENERATELINEAR@12
+0002:00018943* _GRTEXDOWNLOADMIPMAPLEVELPARTIAL@40
+0002:00018a06* _GUTEXDOWNLOADMIPMAP@12
+0002:000187c2  _grAlphaCombine@20
+0002:000189e3* _GUMPINIT@0
+0002:00018961* _GRTEXMINADDRESS@4
+0002:000188bc* _GRRESETTRISTATS@0
+0002:000188df* _GRSSTPERFSTATS@4
+0002:000187ef  _grChromakeyValue@4
+0002:0001881c  _grDepthBufferMode@4
+0002:00018871* _GRGLIDEGETVERSION@4
+0002:00018a1a* _GUTEXMEMQUERYAVAIL@4
+0002:00018a01* _GUTEXCREATECOLORMIPMAP@0
+0002:00018a29* _CONVERTANDDOWNLOADRLE@64
+0002:00018844* _GRDRAWPOLYGON@12
+0002:00018925* _GRTEXCLAMPMODE@12
+0002:00018808  _grConstantColorValue@4
+0002:000189c0* _GUFOGGENERATEEXP@8
+0002:00018948* _GRTEXDOWNLOADTABLE@12
+0002:0001883a* _GRDRAWPLANARPOLYGONVERTEXLIST@8
+0002:000189ca* _GUFOGTABLEINDEXTOW@4
+0002:00018957* _GRTEXLODBIASVALUE@8
+0002:000188c1* _GRSPLASH@20
+0002:000187e5* _GRCHECKFORROOM@4
+0002:00018934* _GRTEXDETAILCONTROL@16
+0002:0001892f* _GRTEXCOMBINEFUNCTION@8
+0002:000189fc* _GUTEXCOMBINEFUNCTION@8
+0002:00018899* _GRLFBLOCK@24
+0002:00018939  _grTexDownloadMipMap@16
+0002:000189bb* _GUFOGGENERATEEXP2@8
+0002:0001886c  _grGlideGetState@4
+0002:0001893e* _GRTEXDOWNLOADMIPMAPLEVEL@32
+0002:000187a9* _GRAADRAWPOINT@4
+0002:00018835* _GRDRAWPLANARPOLYGON@12
+0002:000187a4  __dllfirst
+0002:000188d5* _GRSSTISBUSY@0
+0002:0001895c  _grTexMaxAddress@4
+0002:000188ad* _GRLFBWRITECOLORFORMAT@4
+0002:0001880d  _grCullMode@4
+0002:00018880* _GRGLIDESHAMELESSPLUG@4
+0002:000189b1* _GUENDIANSWAPBYTES@4
+0002:0001885d* _GRFOGMODE@4
+0000:00000082* __dllcount
+0002:0001896b* _GRTEXMULTIBASE@8
+0002:000189ac* _GUENCODERLE16@16
+0002:000189b6* _GUENDIANSWAPWORDS@4
+0002:00018998* _GUALPHASOURCE@4
+0002:00018a0b* _GUTEXDOWNLOADMIPMAPLEVEL@12
+0002:00018894* _GRLFBCONSTANTDEPTH@4
+0002:00018984* _GRTRISTATS@8
+0002:000189d4* _GUMOVIESTART@0
+0002:000189f2* _GUTEXALLOCATEMEMORY@60
+0002:000188f3* _GRSSTSCREENHEIGHT@0
+0002:00018826* _GRDISABLEALLEFFECTS@0
+0002:00018952  _grTexFilterMode@12
+0002:000189cf* _GUMOVIESETNAME@4
+0002:000189de* _GUMPDRAWTRIANGLE@12
+0002:000188e4* _GRSSTQUERYBOARDS@4
+0002:00018858* _GRFOGCOLORVALUE@4
+0002:000187bd  _grAlphaBlendFunction@16
+0002:00018916  _grSstWinClose@0
+0002:00018911* _GRSSTVRETRACEON@0
+0002:000188b7* _GRRENDERBUFFER@4
+0002:00018a15* _GUTEXGETMIPMAPINFO@4
+0002:000188c6* _GRSSTCONFIGPIPELINE@12
+0002:000187ae* _GRAADRAWPOLYGON@12
+0002:00018849* _GRDRAWPOLYGONVERTEXLIST@8
+0002:0000a574  __dllname
+0002:0001892a  _grTexCombine@28
+0002:000189d9* _GUMOVIESTOP@0
+0002:000188e9  _grSstQueryHardware@4
+0002:000187a4  _grAADrawLine@8
+0002:000189ed* _GUMPTEXSOURCE@8
+0002:00018867* _GRGAMMACORRECTIONVALUE@4
+0002:000187f9  _grColorCombine@20
+0002:000188d0  _grSstIdle@0
+0002:00018a24* _GUTEXSOURCE@4
+0002:000189f7* _GUTEXCHANGEATTRIBUTES@48
+0002:00018853* _GRERRORSETCALLBACK@4
+0002:00018812* _GRDEPTHBIASLEVEL@4
+0002:000188da* _GRSSTORIGIN@4
+0002:000187d6  _grBufferClear@12
+0002:00018907* _GRSSTVIDEOLINE@0
+0002:000187e0  _grBufferSwap@4
+0002:000188b2* _GRLFBWRITECOLORSWIZZLE@8
+0002:000187cc* _GRALPHATESTFUNCTION@4
+0002:0001887b  _grGlideSetState@4
+0002:000187fe* _GRCOLORMASK@8
+0002:00018a30  __dlltab
+0002:0001883f* _GRDRAWPOINT@4
+0002:00018817  _grDepthBufferFunction@4
+0002:000188a8* _GRLFBUNLOCK@8
+0002:000188fd  _grSstSelect@4
+0002:0001894d* _GRTEXDOWNLOADTABLEPARTIAL@20
+0002:00018970* _GRTEXMULTIBASEADDRESS@20
+0002:00018993  _guAADrawTriangleWithClip@12
+0002:00018989  _gu3dfGetInfo@8
+0002:00018975* _GRTEXNCCTABLE@8
+0002:00018821  _grDepthMask@4
+0002:0001890c* _GRSSTVIDMODE@8
+0002:00018885  _grGlideShutdown@0
+0002:00018a1f* _GUTEXMEMRESET@0
+0002:00018830* _GRDRAWLINE@8
+0002:00018920* _GRTEXCALCMEMREQUIRED@16
+0002:000187db* _GRBUFFERNUMPENDING@0
+0002:000187b3* _GRAADRAWPOLYGONVERTEXLIST@8
+0002:00018862* _GRFOGTABLE@4
+0002:000189a7* _GUDRAWTRIANGLEWITHCLIP@12
+0002:0001888f* _GRLFBCONSTANTALPHA@4
+0002:00018803* _GRCONSTANTCOLORVALUE4@16
+0002:000189a2* _GUDRAWPOLYGONVERTEXLISTWITHCLIP@8
+0002:0001898e  _gu3dfLoad@8
+0002:000187d1* _GRALPHATESTREFERENCEVALUE@4
+0002:000189e8* _GUMPTEXCOMBINEFUNCTION@4
+0002:000187b8* _GRAADRAWTRIANGLE@24
+0002:000188cb* _GRSSTCONTROL@4
+0002:0001897f* _GRTEXTEXTUREMEMREQUIRED@8
+0002:000187ea  _grChromakeyMode@4
+0002:0001888a* _GRHINTS@8
+0002:00018876  _grGlideInit@0
+0002:0001882b* _GRDITHERMODE@4
+0002:0001897a  _grTexSource@16
+0002:0001891b  _grSstWinOpen@28
+0002:000188a3* _GRLFBWRITEREGION@32
+0002:000187c7* _GRALPHACONTROLSITRGBLIGHTING@4
+0002:000187f4  _grClipWindow@16
+0002:0001889e* _GRLFBREADREGION@28
+Module: C:\WATCOM\lib386\dos\clib3s.lib(disable.c)
+0002:0000a580  _disable
+Module: C:\WATCOM\lib386\dos\clib3s.lib(enable.c)
+0002:0000a590  _enable
+Module: C:\WATCOM\lib386\dos\clib3s.lib(strncpy.c)
+0002:0000a5a0  strncpy
+Module: C:\WATCOM\lib386\dos\clib3s.lib(strchr.c)
+0002:0000a5e0  strchr
+Module: C:\WATCOM\lib386\dos\clib3s.lib(vsprintf.c)
+0002:0000a620  vsprintf
+Module: C:\WATCOM\lib386\dos\clib3s.lib(exit.c)
+0002:0000a645+ __null_int23_exit
+0002:0000a646  exit
+0002:0000a672* _exit
+0004:00001b60+ __int23_exit
+0004:00001b64  __FPE_handler_exit
+Module: C:\WATCOM\lib386\dos\clib3s.lib(memavl.c)
+0002:0000a680  _memavl
+Module: C:\WATCOM\lib386\dos\clib3s.lib(fscanf.c)
+0002:0000a740+ vfscanf
+0002:0000a7a0  fscanf
+Module: C:\WATCOM\lib386\dos\clib3s.lib(sprintf.c)
+0002:0000a7c0  sprintf
+Module: C:\WATCOM\lib386\dos\clib3s.lib(xmsg.c)
+0002:0000a7e0* __exit_with_msg
+0002:0000a7f0  __fatal_runtime_error
+Module: C:\WATCOM\lib386\dos\clib3s.lib(crwdata)
+0004:00001ba2  _osmajor
+0004:00001ba3  _osminor
+0004:00001b70  _LpCmdLine
+0004:00001b74  _LpPgmName
+0004:00001b68  _dynend
+0004:00001b6c  _curbrk
+0004:00001b8c  _cbyte
+0004:00001b90* _cbyte2
+0004:00001b94  __child
+0004:00001b9c  _Envptr
+0004:00001b78  _psp
+0004:00001b99  _Extender
+0004:00001b9a  _ExtenderSubtype
+0004:00001b9b  __X32VM
+0004:00001b7c* __x386_stacklow
+0004:00001b7c  _STACKLOW
+0004:00001b80  _STACKTOP
+0004:00001b84  __ASTACKSIZ
+0004:00001b88  __ASTACKPTR
+0004:00001b98  __no87
+0004:00001ba4  __FPE_handler
+Module: C:\WATCOM\lib386\math387s.lib(math87e.c)
+0002:0000a81c  __math87_err
+Module: C:\WATCOM\lib386\dos\clib3s.lib(setefg.c)
+0002:0000a890  __setEFGfmt
+Module: C:\WATCOM\lib386\dos\clib3s.lib(dosinite.asm)
+0002:0000a8a6  __sys_init_387_emulator
+0002:0000a9dc  __sys_fini_387_emulator
+Module: C:\WATCOM\lib386\dos\clib3s.lib(chk8087.c)
+0002:0000aab0* _fpreset
+0002:0000aad0+ __init_8087
+0002:0000ab60  __chk8087
+Module: C:\WATCOM\lib386\dos\clib3s.lib(fprtf.c)
+0002:0000abf0  __fprtf
+Module: C:\WATCOM\lib386\dos\clib3s.lib(chipvar)
+0004:00001c14* ___chipbug
+0004:00001c14  __chipbug
+Module: C:\WATCOM\lib386\dos\clib3s.lib(chipr32.asm)
+0002:0000aea3  __fprem_chk
+0002:0000b15c* __fprem1_chk
+Module: C:\WATCOM\lib386\dos\clib3s.lib(mem.c)
+0002:0000b210  __MemAllocator
+0002:0000b2c0  __MemFree
+Module: C:\WATCOM\lib386\dos\clib3s.lib(__stos)
+0002:0000b400  __STOSB
+0002:0000b43a* __STOSD
+Module: C:\WATCOM\lib386\dos\clib3s.lib(environ.c)
+0004:0000d2dc  __env_mask
+0004:0000d2e0  environ
+0004:0000d2e4  _wenviron
+Module: C:\WATCOM\lib386\dos\clib3s.lib(mbterm.c)
+0002:0000b4b0  _mbterm
+Module: C:\WATCOM\lib386\dos\clib3s.lib(mbsnextc.c)
+0002:0000b4f0  _mbsnextc
+Module: C:\WATCOM\lib386\dos\clib3s.lib(mbcupper.c)
+0002:0000b520  _mbctoupper
+Module: C:\WATCOM\lib386\dos\clib3s.lib(mbsinc.c)
+0002:0000b550  _mbsinc
+Module: C:\WATCOM\lib386\dos\clib3s.lib(fputs.c)
+0002:0000b580  fputs
+Module: C:\WATCOM\lib386\dos\clib3s.lib(scnf.c)
+0002:0000c3c0  __scnf
+Module: C:\WATCOM\lib386\dos\clib3s.lib(cmain386.c)
+0002:0000c630  __CMain
+Module: C:\WATCOM\lib386\dos\clib3s.lib(initrtns.c)
+0002:0000c690  __InitRtns
+0002:0000c6f0  __FiniRtns
+Module: C:\WATCOM\lib386\dos\clib3s.lib(dosseg)
+0000:00001234  __DOSseg__
+Module: C:\WATCOM\lib386\dos\clib3s.lib(uselfn.c)
+0004:00001c18  __uselfn
+Module: C:\WATCOM\lib386\dos\clib3s.lib(segread.c)
+0002:0000c760  segread
+Module: C:\WATCOM\lib386\dos\clib3s.lib(intx386.c)
+0002:0000c790  int386x
+Module: C:\WATCOM\lib386\dos\clib3s.lib(initfile.c)
+0002:0000c7c0  __InitFiles
+Module: C:\WATCOM\lib386\dos\clib3s.lib(ioexit.c)
+0002:0000c8b0* fcloseall
+0002:0000c8c0  __full_io_exit
+Module: C:\WATCOM\lib386\dos\clib3s.lib(ioalloc.c)
+0002:0000c8d0  __ioalloc
+Module: C:\WATCOM\lib386\dos\clib3s.lib(flush.c)
+0002:0000c970  __flush
+0002:0000ca70* __clib_flush
+Module: C:\WATCOM\lib386\dos\clib3s.lib(errno.c)
+0002:0000ca80  __get_errno_ptr
+0004:0000d2e8  errno
+Module: C:\WATCOM\lib386\dos\clib3s.lib(flushall.c)
+0002:0000ca90  __flushall
+0002:0000cad0  flushall
+Module: C:\WATCOM\lib386\dos\clib3s.lib(comtflag.c)
+0004:00001c1c  _commode
+Module: C:\WATCOM\lib386\dos\clib3s.lib(textmode.c)
+0004:00001c20  _fmode
+Module: C:\WATCOM\lib386\dos\clib3s.lib(tolower.c)
+0002:0000cae0  tolower
+Module: C:\WATCOM\lib386\dos\clib3s.lib(open.c)
+0002:0000cd70* open
+0002:0000cda0  _sopen
+Module: C:\WATCOM\lib386\dos\clib3s.lib(fseek.c)
+0002:0000ce10  fseek
+Module: C:\WATCOM\lib386\dos\clib3s.lib(chktty.c)
+0002:0000cf40  __chktty
+Module: C:\WATCOM\lib386\dos\clib3s.lib(freefp.c)
+0002:0000cf80  __freefp
+0002:0000cfc0  __purgefp
+Module: C:\WATCOM\lib386\dos\clib3s.lib(allocfp.c)
+0002:0000cfd0  __allocfp
+Module: C:\WATCOM\lib386\dos\clib3s.lib(qread.c)
+0002:0000d080  __qread
+Module: C:\WATCOM\lib386\dos\clib3s.lib(fgetc.c)
+0002:0000d0b0  __fill_buffer
+0002:0000d1c0  fgetc
+Module: C:\WATCOM\lib386\dos\clib3s.lib(__lseek.c)
+0002:0000d260  __lseek
+Module: C:\WATCOM\lib386\dos\clib3s.lib(_clse.c)
+0002:0000d2b0  __close
+Module: C:\WATCOM\lib386\dos\clib3s.lib(nmemneed.c)
+0002:0000d300  __nmemneed
+Module: C:\WATCOM\lib386\dos\clib3s.lib(grownear.c)
+0002:0000d390  __ReAllocDPMIBlock
+0002:0000d500+ __LastFree
+0002:0000d780  __ExpandDGROUP
+Module: C:\WATCOM\lib386\dos\clib3s.lib(chipt32.asm)
+0002:0000d910  __fptan_chk
+Module: C:\WATCOM\lib386\dos\clib3s.lib(chipw32.asm)
+0002:0000d9c4  __fpatan_wrap
+Module: C:\WATCOM\lib386\dos\clib3s.lib(setbits.c)
+0002:0000da00  __setbits
+Module: C:\WATCOM\lib386\dos\clib3s.lib(bits.c)
+0004:0000168c  _Bits
+Module: C:\GLIDE243\Lib\Dos\Stack\GLIDE2X.lib(D:\TDFX\devel\swlibs\dosdll\import\lib\loadme.asm)
+0002:0000da40  __loadme
+Module: C:\WATCOM\lib386\dos\clib3s.lib(prtf.c)
+0002:0000e680  __prtf
+Module: C:\WATCOM\lib386\dos\clib3s.lib(ungetc.c)
+0002:0000e940  ungetc
+Module: C:\WATCOM\lib386\dos\clib3s.lib(enterdb.c)
+0002:0000ea00  __EnterWVIDEO
+0004:00001cac+ __WD_Present
+Module: C:\WATCOM\lib386\math387s.lib(math2err.c)
+0002:0000ea2b  __math1err
+0002:0000ea5e+ __math2err
+Module: C:\WATCOM\lib386\dos\clib3s.lib(noefgfmt.c)
+0004:00001cb0  __EFG_printf
+0004:00001cb4  __EFG_scanf
+Module: C:\WATCOM\lib386\math387s.lib(efgfmt.c)
+0002:0000ebac  _EFG_Format
+Module: C:\WATCOM\lib386\math387s.lib(cnvs2d.c)
+0002:0000edb1  __cnvs2d
+Module: C:\WATCOM\lib386\dos\emu387.lib(emu387.asm)
+0002:0000f1a0  __int7_pl3
+0002:0000f1c4* __int7_X32VM
+0002:0000f210  __int7
+Module: C:\WATCOM\lib386\dos\clib3s.lib(hook387.c)
+0002:00012360  __hook387
+0002:00012420  __unhook387
+Module: C:\WATCOM\lib386\dos\clib3s.lib(8087cw.c)
+0004:00001d3c  __8087cw
+Module: C:\WATCOM\lib386\dos\clib3s.lib(save8087.c)
+0004:00001d40  __Save8087
+0004:00001d44  __Rest8087
+Module: C:\WATCOM\lib386\dos\clib3s.lib(init8087)
+0002:00012474  __x87id
+Module: C:\WATCOM\lib386\dos\clib3s.lib(grabfp87.c)
+0002:000124b0  __GrabFP87
+Module: C:\WATCOM\lib386\dos\clib3s.lib(chipbug.c)
+0002:00012510  __verify_pentium_fdiv_bug
+Module: C:\WATCOM\lib386\dos\clib3s.lib(setenvp.c)
+0002:00012570  __setenvp
+0002:00012650  __freeenvp
+Module: C:\WATCOM\lib386\dos\clib3s.lib(mbislead.c)
+0002:000126c0  _ismbblead
+0004:0000d370  __MBCSIsTable
+Module: C:\WATCOM\lib386\dos\clib3s.lib(mbinit.c)
+0002:0001275c  __mbinit
+0004:00001d48  __MBCodePage
+Module: C:\WATCOM\lib386\dos\clib3s.lib(mbdtoupp.c)
+0002:00012800  _mbdtoupper
+Module: C:\WATCOM\lib386\dos\clib3s.lib(toupper.c)
+0002:00012816  toupper
+Module: C:\WATCOM\lib386\dos\clib3s.lib(isdigit.c)
+0002:0001282b  isdigit
+Module: C:\WATCOM\lib386\dos\clib3s.lib(isspace.c)
+0002:00012859  isspace
+Module: C:\WATCOM\lib386\dos\clib3s.lib(mbtowc.c)
+0002:00012890  mbtowc
+Module: C:\WATCOM\lib386\dos\clib3s.lib(fdfs386)
+0002:00012924  __FDFS
+Module: C:\WATCOM\lib386\dos\clib3s.lib(i8m)
+0002:00012970* __I8M
+0002:00012970  __U8M
+Module: C:\WATCOM\lib386\dos\clib3s.lib(cinit.c)
+0002:00012990  __CommonInit
+Module: C:\WATCOM\lib386\dos\clib3s.lib(___argc.c)
+0004:0000d474  ___Argc
+0004:0000d478  ___Argv
+Module: C:\WATCOM\lib386\dos\clib3s.lib(sgdef086)
+0004:0000213e  _Start_XI
+0004:00002180  _End_XI
+0004:00002180  _Start_YI
+0004:000021a4  _End_YI
+Module: C:\WATCOM\lib386\dos\clib3s.lib(int386xa)
+0002:000129e0  __int386x_
+0002:00012a49* _DoINTR_
+Module: C:\WATCOM\lib386\dos\clib3s.lib(qwrit.c)
+0002:00012dd0  __qwrite
+Module: C:\WATCOM\lib386\dos\clib3s.lib(fsync.c)
+0002:00012e50  fsync
+Module: C:\WATCOM\lib386\dos\clib3s.lib(opendos.c)
+0002:00012e60  _dos_open
+Module: C:\WATCOM\lib386\dos\clib3s.lib(iomode.c)
+0002:00012e80  __GetIOMode
+0002:00012ea0  __SetIOMode
+0004:00001d4c  __NFiles
+0004:00001d50  __init_mode
+0004:00001da0  __io_mode
+Module: C:\WATCOM\lib386\dos\clib3s.lib(isatt.c)
+0002:00012ec0  isatty
+Module: C:\WATCOM\lib386\dos\clib3s.lib(doserrno.c)
+0002:00012ef0* __get_doserrno_ptr
+0004:0000d47c  _doserrno
+Module: C:\WATCOM\lib386\dos\clib3s.lib(umaskval.c)
+0004:00001da4  __umaskval
+Module: C:\WATCOM\lib386\dos\clib3s.lib(creatdos.c)
+0002:00012f00  _dos_creat
+0002:00012f20* _dos_creatnew
+Module: C:\WATCOM\lib386\dos\clib3s.lib(stiomode.c)
+0002:00012f40+ __grow_iomode
+0002:00013010  __SetIOMode_grow
+Module: C:\WATCOM\lib386\dos\clib3s.lib(dosret.c)
+0002:00013080  __set_errno_dos
+0002:00013100* __set_errno_dos_reterr
+Module: C:\WATCOM\lib386\dos\clib3s.lib(lseek.c)
+0002:00013120  lseek
+Module: C:\WATCOM\lib386\dos\clib3s.lib(tell.c)
+0002:00013160  _tell
+Module: C:\WATCOM\lib386\dos\clib3s.lib(gtche.c)
+0002:00013180  getche
+Module: C:\WATCOM\lib386\dos\clib3s.lib(heapen.c)
+0002:000131a0* _heapenable
+0004:00001dbc  __heap_enabled
+Module: C:\WATCOM\lib386\dos\clib3s.lib(nheapmin.c)
+0002:000131b0* _nheapshrink
+0002:000131b0  _heapshrink
+0002:00013260  __nheapshrink
+Module: C:\WATCOM\lib386\dos\clib3s.lib(nheapunl.c)
+0002:00013360  __UnlinkNHeap
+Module: C:\WATCOM\lib386\dos\clib3s.lib(minreal.c)
+0004:0000d484  __minreal
+Module: C:\WATCOM\lib386\dos\clib3s.lib(amblksiz.c)
+0004:00001dc0  _amblksiz
+Module: C:\WATCOM\lib386\dos\clib3s.lib(sbrk.c)
+0002:000133d0  __brk
+0002:000134b0  sbrk
+Module: C:\WATCOM\lib386\dos\clib3s.lib(chipa32.asm)
+0002:00013590  __fpatan_chk
+Module: C:\GLIDE243\Lib\Dos\Stack\GLIDE2X.lib(D:\TDFX\devel\swlibs\dosdll\import\lib\dllload.c)
+0004:0000d490  ___stack16
+0002:00013f50  _init_dll_loader
+0002:00014020* _shutdown_dll_loader
+0002:000140b0  _locate_dll
+0002:000142c8  _fatal_load_error
+0004:00001dc4  ___loader_exports
+0004:0000d494  ___data16
+0004:0000d496  ___data16_2
+0004:0000d498  ___alt_calls
+Module: C:\GLIDE243\Lib\Dos\Stack\GLIDE2X.lib(D:\TDFX\devel\swlibs\dosdll\import\lib\ldrcall.asm)
+0003:00000000  ___flat_ss
+0003:00000002  ___flat_cs
+0002:0001430c  _load_module
+0002:0001437c* _free_module
+0002:000143b4* _get_module_table
+0002:00014438* _get_module_name
+0002:00014494* _get_module_handle
+0002:00014514  _get_exported_address
+0002:000145c0* _relocate_pointer
+0002:00014620* _unrelocate_pointer
+Module: C:\WATCOM\lib386\dos\clib3s.lib(wctomb.c)
+0002:00014690  wctomb
+Module: C:\WATCOM\lib386\dos\clib3s.lib(itoa.c)
+0002:000146d0+ utoa
+0002:00014730  itoa
+Module: C:\WATCOM\lib386\dos\clib3s.lib(strlen.c)
+0002:00014770  strlen
+Module: C:\WATCOM\lib386\dos\clib3s.lib(strupr.c)
+0002:00014790  _strupr
+Module: C:\WATCOM\lib386\dos\clib3s.lib(lltoa.c)
+0002:000147b0  ulltoa
+0002:00014820* lltoa
+Module: C:\WATCOM\lib386\dos\clib3s.lib(ltoa.c)
+0002:00014860  ultoa
+0002:000148c0  ltoa
+Module: C:\WATCOM\lib386\math387s.lib(_matherr.c)
+0002:00014a75* _set_matherr
+0002:00014a7f+ __rterrmsg
+0002:00014acc  __rtmathfuncname
+0002:00014ad8* _matherr
+0002:00014b35+ __reporterrorsimple
+0002:00014bae  __reporterror
+Module: C:\WATCOM\lib386\dos\clib3s.lib(hugeval.c)
+0004:00001694  _HugeValue
+Module: C:\WATCOM\lib386\dos\clib3s.lib(rtcntrl.c)
+0002:00014c20  __get_rt_control_ptr
+Module: C:\WATCOM\lib386\math387s.lib(ldcvt.c)
+0002:00014d0b  _LDScale10x
+0002:00015277+ __cvtld
+0002:0001598c  __LDcvt
+Module: C:\WATCOM\lib386\math387s.lib(strtod.c)
+0002:00015d07+ __Strtold
+0002:00015e5a  strtod
+Module: C:\WATCOM\lib386\dos\clib3s.lib(fpexcept.c)
+0002:00015fc0  __FPE_exception_
+Module: C:\WATCOM\lib386\dos\clib3s.lib(fpe387)
+0004:00001f00  __PMSeg
+0004:00001f02  __PMAddr
+0004:00001f06  __RMAddr
+0002:00015fcc  __Init_FPE_handler
+0002:00016004  __Fini_FPE_handler
+Module: C:\WATCOM\lib386\dos\clib3s.lib(dpmihost.c)
+0004:00001f0c  _DPMI
+Module: C:\WATCOM\lib386\dos\clib3s.lib(fpeinth)
+0002:0001606c  __FPEHandler_
+0002:0001606c  __FPEHandlerStart_
+0002:00016079  __FPE2Handler_
+0002:0001617b  __FPEHandlerEnd_
+Module: C:\WATCOM\lib386\dos\clib3s.lib(clearenv.c)
+0002:000162c0  clearenv
+Module: C:\WATCOM\lib386\dos\clib3s.lib(mbisdbcs.c)
+0004:0000212c  __IsDBCS
+Module: C:\WATCOM\lib386\dos\clib3s.lib(getltdos.c)
+0002:00016390  dos_get_dbcs_lead_table
+Module: C:\WATCOM\lib386\dos\clib3s.lib(getcpdos.c)
+0002:000164c0  dos_get_code_page
+Module: C:\WATCOM\lib386\dos\clib3s.lib(istable.c)
+0004:0000169c  _IsTable
+Module: C:\WATCOM\lib386\dos\clib3s.lib(filedos.c)
+0002:000165a0* _dos_close
+0002:000165b0  _dos_commit
+Module: C:\WATCOM\lib386\dos\clib3s.lib(doserror)
+0002:000165c4  __doserror_
+0002:000165d7* __doserror1_
+Module: C:\WATCOM\lib386\dos\clib3s.lib(nrealloc.c)
+0002:000165f0  realloc
+0002:00016610+ _nrealloc
+Module: C:\WATCOM\lib386\dos\clib3s.lib(iomodtty.c)
+0002:000166c0  __ChkTTYIOMode
+Module: C:\WATCOM\lib386\dos\clib3s.lib(seterrno.c)
+0002:00016701  __set_EINVAL
+0002:00016711  __set_EDOM
+0002:0001671c  __set_ERANGE
+Module: C:\WATCOM\lib386\dos\clib3s.lib(chipd32.asm)
+0002:0001683f  __fdiv_fpr
+0002:00016d01* __fdiv_chk
+0002:00016d14* __fdiv_m32
+0002:00016d61* __fdiv_m64
+0002:00016dae* __fdiv_m32r
+0002:00016dfb* __fdiv_m64r
+Module: C:\GLIDE243\Lib\Dos\Stack\GLIDE2X.lib(D:\TDFX\devel\swlibs\dosdll\import\lib\dllloads.asm)
+0004:00002130  __psp
+0002:00016e48* malloc_
+0002:00016e54* free_
+0002:00016e60* _heapmin_
+0002:00016e6c  int386_
+0002:00016e87  int386x_
+0002:00016e95  exit_
+0002:00016e9d  _access_
+0002:00016ea9  _searchenv_
+0002:00016eb8  strrchr_
+0002:00016ec4  getenv_
+Module: C:\WATCOM\lib386\dos\clib3s.lib(argcv.c)
+0004:0000d5a0  _argc
+0004:0000d5a4  _argv
+0004:0000d5a8  __argc
+0004:0000d5ac  __argv
+Module: C:\WATCOM\lib386\dos\clib3s.lib(alphabet.c)
+0004:000017a0  __Alphabet
+Module: C:\WATCOM\lib386\math387s.lib(matherr.c)
+0002:00016ed0  matherr
+Module: C:\WATCOM\lib386\dos\clib3s.lib(iobaddr.c)
+0002:00016ee0  __get_std_stream
+0002:00016f00* __get_std_file
+Module: C:\WATCOM\lib386\math387s.lib(mathint.c)
+0004:00002134* signgam
+0004:00002138  __math_errhandling_flag
+Module: C:\WATCOM\lib386\dos\clib3s.lib(fenv.c)
+0002:00016f10* feclearexcept
+0002:00016f30+ fegetexceptflag
+0002:00016f50  feraiseexcept
+0002:00016f70* feenableexcept
+0002:00016f90* fedisableexcept
+0002:00016fb0* fesetexceptflag
+0002:00016fe0* fetestexcept
+0002:00017000* fegetround
+0002:00017020* fesetround
+0002:00017070* fegetenv
+0002:00017080* feholdexcept
+0002:000170a0* fesetenv
+0002:000170b0* feupdateenv
+0004:000017c8* __fenv_h_default_environment
+Module: C:\WATCOM\lib386\math387s.lib(ldclass.c)
+0002:000170d8  __LDClass
+0002:00017126* _FLClass
+Module: C:\WATCOM\lib386\dos\clib3s.lib(i8s)
+0002:00017138* __U8RS
+0002:00017152* __I8RS
+0002:0001716d* __I8LS
+0002:0001716d  __U8LS
+Module: C:\WATCOM\lib386\math387s.lib(zbuf2ld.c)
+0002:000171a2  __ZXBuf2LD
+Module: C:\WATCOM\lib386\math387s.lib(bufld386)
+0002:0001729c  __ZBuf2LD
+Module: C:\WATCOM\lib386\math387s.lib(inf_nan.c)
+0002:0001733f* __f_infinity
+0002:00017343* __f_posqnan
+0002:00017347  __d_infinity
+0002:0001734f  __d_posqnan
+0002:00017357* __ld_infinity
+0002:0001735f* __ld_posqnan
+Module: C:\WATCOM\lib386\dos\clib3s.lib(fpephar)
+0002:00017368  __Phar_hook_init_
+0002:0001741a  __Phar_hook_fini_
+Module: C:\WATCOM\lib386\dos\clib3s.lib(fpedos4g)
+0002:00017444  __DOS4G_hook_init_
+0002:0001746c  __DOS4G_hook_fini_
+Module: C:\WATCOM\lib386\dos\clib3s.lib(inirmsel.c)
+0004:0000d5b0  _ExtenderRealModeSelector
+Module: C:\WATCOM\lib386\dos\clib3s.lib(nmsize.c)
+0002:000175c0  _nmsize
+0002:000175c0* _msize
+Module: C:\WATCOM\lib386\dos\clib3s.lib(nexpand.c)
+0002:000175d0* _expand
+0002:000175f0  _nexpand
+Module: C:\WATCOM\lib386\dos\clib3s.lib(_iheapmi.gas)
+0002:00017660  _heapmin
+Module: C:\WATCOM\lib386\dos\clib3s.lib(_iaccess.gas)
+0002:00017668  _access
+Module: C:\WATCOM\lib386\dos\clib3s.lib(searchen.c)
+0002:00017670  _searchenv
+Module: C:\WATCOM\lib386\dos\clib3s.lib(strrchr.c)
+0002:000177f0  strrchr
+Module: C:\WATCOM\lib386\dos\clib3s.lib(initargv.c)
+0002:000179c0  __Init_Argv
+0002:00017a10  __Fini_Argv
+Module: C:\WATCOM\lib386\dos\clib3s.lib(_expand.c)
+0002:00017a30  __HeapManager_expand
+Module: C:\WATCOM\lib386\dos\clib3s.lib(accss.c)
+0002:00017b80  access
+Module: C:\WATCOM\lib386\dos\clib3s.lib(gtcwd.c)
+0002:00017bd0  getcwd
+Module: C:\WATCOM\lib386\dos\clib3s.lib(strncat.c)
+0002:00017c80  strncat
+Module: C:\WATCOM\lib386\dos\clib3s.lib(strcat.c)
+0002:00017cc0  strcat
+Module: C:\WATCOM\lib386\dos\clib3s.lib(histsplt.c)
+0004:0000d5b8  __historical_splitparms
+Module: C:\WATCOM\lib386\dos\clib3s.lib(gfattdos.c)
+0002:00017d00  _dos_getfileattr
+Module: C:\WATCOM\lib386\dos\clib3s.lib(_getdcwd.c)
+0002:00017d20  __getdcwd
+
+
+                        +---------------------+
+                        |   Module Segments   |
+                        +---------------------+
+
+! = 32-bit segment
+c = initialized communal data
+
+Module          Segment               Class           Address         Size
+======          =======               =====           =======         ====
+
+LIGHT.OBJ       _TEXT                 CODE           0002:00000000  ! 00000450
+                CONST                 DATA           0004:00000004  ! 00000008
+                CONST2                DATA           0004:00001628  ! 00000000
+                _DATA                 DATA           0004:000017e4  ! 00000014
+                _BSS                  BSS            0004:000024c0  ! 00000240
+GAME_HUB.OBJ    _TEXT                 CODE           0002:00000450  ! 000004fc
+                CONST                 DATA           0004:0000000c  ! 00000160
+                CONST2                DATA           0004:00001628  ! 00000000
+                _DATA                 DATA           0004:000017f8  ! 00000000
+                _BSS                  BSS            0004:00002700  ! 000005ec
+GAME_00.OBJ     _TEXT                 CODE           0002:0000094c  ! 000005da
+                CONST                 DATA           0004:0000016c  ! 0000009c
+                CONST2                DATA           0004:00001628  ! 00000000
+                _DATA                 DATA           0004:000017f8  ! 00000054
+                _BSS                  BSS            0004:00002cec  ! 00000194
+GAME_01.OBJ     _TEXT                 CODE           0002:00000f26  ! 00000021
+                CONST                 DATA           0004:00000208  ! 00000000
+                CONST2                DATA           0004:00001628  ! 00000000
+                _DATA                 DATA           0004:0000184c  ! 00000000
+SOUND.OBJ       _TEXT                 CODE           0002:00000f47  ! 000015c9
+                CONST                 DATA           0004:00000208  ! 000005d4
+                CONST2                DATA           0004:00001628  ! 00000000
+                _DATA                 DATA           0004:0000184c  ! 00000057
+                _BSS                  BSS            0004:00002e80  ! 00001174
+MOUSE.OBJ       _TEXT                 CODE           0002:00002510  ! 00000376
+                CONST                 DATA           0004:000007dc  ! 0000003d
+                CONST2                DATA           0004:00001628  ! 00000000
+                _DATA                 DATA           0004:000018a4  ! 00000030
+KEYBOARD.OBJ    _TEXT                 CODE           0002:00002886  ! 0000011e
+                CONST                 DATA           0004:0000081c  ! 00000000
+                CONST2                DATA           0004:00001628  ! 00000000
+                _DATA                 DATA           0004:000018d4  ! 0000000a
+                _BSS                  BSS            0004:00003ff4  ! 00000100
+CAMERA.OBJ      _TEXT                 CODE           0002:000029a4  ! 000007a3
+                CONST                 DATA           0004:0000081c  ! 0000001c
+                CONST2                DATA           0004:00001628  ! 00000000
+                _DATA                 DATA           0004:000018e0  ! 00000000
+                _BSS                  BSS            0004:000040f4  ! 0000011c
+OBJECT.OBJ      _TEXT                 CODE           0002:00003147  ! 0000001a
+                CONST                 DATA           0004:00000838  ! 00000000
+                CONST2                DATA           0004:00001628  ! 00000000
+                _DATA                 DATA           0004:000018e0  ! 00000000
+MESH.OBJ        _TEXT                 CODE           0002:00003161  ! 000029e1
+                CONST                 DATA           0004:00000838  ! 0000025c
+                CONST2                DATA           0004:00001628  ! 00000000
+                _DATA                 DATA           0004:000018e0  ! 0000000c
+                _BSS                  BSS            0004:00004210  ! 00004618
+TIMER.OBJ       _TEXT                 CODE           0002:00005b42  ! 000000f3
+                CONST                 DATA           0004:00000a94  ! 00000000
+                CONST2                DATA           0004:00001628  ! 00000000
+                _DATA                 DATA           0004:000018ec  ! 00000004
+                _BSS                  BSS            0004:00008828  ! 00000006
+FILE.OBJ        _TEXT                 CODE           0002:00005c35  ! 00000030
+                CONST                 DATA           0004:00000a94  ! 00000003
+                CONST2                DATA           0004:00001628  ! 00000000
+                _DATA                 DATA           0004:000018f0  ! 00000000
+TEXTURE.OBJ     _TEXT                 CODE           0002:00005c65  ! 000001e9
+                CONST                 DATA           0004:00000a98  ! 000000e5
+                CONST2                DATA           0004:00001628  ! 00000000
+                _DATA                 DATA           0004:000018f0  ! 0000000c
+TEXT.OBJ        _TEXT                 CODE           0002:00005e4e  ! 00000434
+                CONST                 DATA           0004:00000b80  ! 00000020
+                CONST2                DATA           0004:00001628  ! 00000060
+                _DATA                 DATA           0004:000018fc  ! 00000000
+PRIMITIV.OBJ    _TEXT                 CODE           0002:00006282  ! 00001128
+                CONST                 DATA           0004:00000ba0  ! 00000038
+                CONST2                DATA           0004:00001688  ! 00000000
+                _DATA                 DATA           0004:000018fc  ! 00000000
+                _BSS                  BSS            0004:00008830  ! 00000870
+MATRIX.OBJ      _TEXT                 CODE           0002:000073aa  ! 00000ae8
+                CONST                 DATA           0004:00000bd8  ! 00000040
+                CONST2                DATA           0004:00001688  ! 00000000
+                _DATA                 DATA           0004:000018fc  ! 00000000
+FASTMATH.OBJ    _TEXT                 CODE           0002:00007e92  ! 000003b6
+                CONST                 DATA           0004:00000c18  ! 00000018
+                CONST2                DATA           0004:00001688  ! 00000004
+                _DATA                 DATA           0004:000018fc  ! 00000000
+                _BSS                  BSS            0004:000090a0  ! 00004000
+MAIN.OBJ        _TEXT                 CODE           0002:00008248  ! 0000102f
+                CONST                 DATA           0004:00000c30  ! 00000878
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:000018fc  ! 00000020
+                _BSS                  BSS            0004:0000d0a0  ! 0000022c
+stk             _TEXT                 CODE           0002:00009278  ! 00000041
+                _DATA                 DATA           0004:0000191c  ! 00000012
+                XIB                   DATA           0004:0000213e  ! 00000000
+                XI                    DATA           0004:0000213e  ! 00000006
+                XIE                   DATA           0004:00002180  ! 00000000
+                YIB                   DATA           0004:00002180  ! 00000000
+                YI                    DATA           0004:00002180  ! 00000000
+                YIE                   DATA           0004:000021a4  ! 00000000
+sqrt87          _TEXT                 CODE           0002:000092bc  ! 00000081
+                _DATA                 DATA           0004:00001930  ! 00000000
+fltused.c       _TEXT                 CODE           0002:00009340  ! 00000000
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001930  ! 00000004
+                XIB                   DATA           0004:0000213e  ! 00000000
+                XI                    DATA           0004:00002144  ! 00000006
+                XIE                   DATA           0004:00002180  ! 00000000
+386inite.asm    _TEXT                 CODE           0002:00009340  ! 0000000a
+                _DATA                 DATA           0004:00001934  ! 00000000
+                XIB                   DATA           0004:0000213e  ! 00000000
+                XI                    DATA           0004:0000214a  ! 00000006
+                XIE                   DATA           0004:00002180  ! 00000000
+                YIB                   DATA           0004:00002180  ! 00000000
+                YI                    DATA           0004:00002180  ! 00000006
+                YIE                   DATA           0004:000021a4  ! 00000000
+_8087           _TEXT                 CODE           0002:0000934c  ! 00000000
+                _DATA                 DATA           0004:00001934  ! 00000002
+                XIB                   DATA           0004:0000213e  ! 00000000
+                XI                    DATA           0004:00002150  ! 00000006
+                XIE                   DATA           0004:00002180  ! 00000000
+                YIB                   DATA           0004:00002180  ! 00000000
+                YI                    DATA           0004:00002186  ! 00000000
+                YIE                   DATA           0004:000021a4  ! 00000000
+printf.c        _TEXT                 CODE           0002:00009350  ! 00000018
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001938  ! 00000000
+fmod87          _TEXT                 CODE           0002:00009368  ! 00000032
+                _DATA                 DATA           0004:00001938  ! 00000000
+nfree.c         _TEXT                 CODE           0002:000093a0  ! 000000ed
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001938  ! 00000000
+                _BSS                  BSS            0004:0000d2cc  ! 00000004
+rand.c          _TEXT                 CODE           0002:00009490  ! 00000044
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001938  ! 00000004
+memset.c        _TEXT                 CODE           0002:000094e0  ! 00000020
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:0000193c  ! 00000000
+outp.c          _TEXT                 CODE           0002:00009500  ! 0000000c
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:0000193c  ! 00000000
+delay.c         _TEXT                 CODE           0002:00009510  ! 000000dd
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:0000193c  ! 00000000
+getenv.c        _TEXT                 CODE           0002:000095f0  ! 000000b0
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:0000193c  ! 00000000
+puts.c          _TEXT                 CODE           0002:000096a0  ! 00000035
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:0000193c  ! 00000000
+sscanf.c        _TEXT                 CODE           0002:000096e0  ! 00000088
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:0000193c  ! 00000000
+cstart          _TEXT                 CODE           0002:00009768  ! 000002cb
+                _DATA                 DATA           0004:0000193c  ! 00000004
+                TIB                   DATA           0004:000021a4  ! 00000000
+                TI                    DATA           0004:000021a4  ! 00000000
+                TIE                   DATA           0004:000021a4  ! 00000000
+                XIB                   DATA           0004:0000213e  ! 00000000
+                XI                    DATA           0004:00002156  ! 00000000
+                XIE                   DATA           0004:00002180  ! 00000000
+                YIB                   DATA           0004:00002180  ! 00000000
+                YI                    DATA           0004:00002186  ! 00000000
+                YIE                   DATA           0004:000021a4  ! 00000000
+                BEGTEXT               CODE           0001:00000000  ! 00000010
+                _NULL                 BEGDATA        0004:00000000  ! 00000004
+                _AFTERNULL            BEGDATA        0004:00000004  ! 00000000
+                CONST                 DATA           0004:000014a8  ! 00000000
+                DATA                  DATA           0004:000021a4  ! 00000000
+                _BSS                  BSS            0004:0000d2d0  ! 00000000
+                STACK                 STACK          0004:0000d5c0  ! 00010000
+inp.c           _TEXT                 CODE           0002:00009a40  ! 00000008
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001940  ! 00000000
+d_getvec.c      _TEXT                 CODE           0002:00009a50  ! 0000003c
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001940  ! 00000000
+d_setvec.c      _TEXT                 CODE           0002:00009a90  ! 00000035
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001940  ! 00000000
+int386.c        _TEXT                 CODE           0002:00009ad0  ! 0000002c
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001940  ! 00000000
+fchop87         _TEXT                 CODE           0002:00009afc  ! 00000017
+                _DATA                 DATA           0004:00001940  ! 00000000
+memcpy.c        _TEXT                 CODE           0002:00009b20  ! 00000029
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001940  ! 00000000
+iob.c           _TEXT                 CODE           0002:00009b50  ! 00000000
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001940  ! 00000208
+                _BSS                  BSS            0004:0000d2d0  ! 00000008
+                XIB                   DATA           0004:0000213e  ! 00000000
+                XI                    DATA           0004:00002156  ! 00000006
+                XIE                   DATA           0004:00002180  ! 00000000
+                YIB                   DATA           0004:00002180  ! 00000000
+                YI                    DATA           0004:00002186  ! 00000006
+                YIE                   DATA           0004:000021a4  ! 00000000
+fputc.c         _TEXT                 CODE           0002:00009b50  ! 000000d3
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001b48  ! 00000000
+fflush.c        _TEXT                 CODE           0002:00009c30  ! 0000001a
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001b48  ! 00000000
+fopen.c         _TEXT                 CODE           0002:00009c50  ! 0000034c
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001b48  ! 00000000
+fread.c         _TEXT                 CODE           0002:00009fa0  ! 000001bc
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001b48  ! 00000000
+strncmp.c       _TEXT                 CODE           0002:0000a160  ! 00000033
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001b48  ! 00000000
+fclose.c        _TEXT                 CODE           0002:0000a1a0  ! 0000010c
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001b48  ! 00000000
+                _BSS                  BSS            0004:0000d2d8  ! 00000004
+nmalloc.c       _TEXT                 CODE           0002:0000a2b0  ! 00000104
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001b48  ! 0000000c
+trig87          _TEXT                 CODE           0002:0000a3b4  ! 0000008f
+                _DATA                 DATA           0004:00001b54  ! 0000000a
+atan87          _TEXT                 CODE           0002:0000a444  ! 00000054
+                _DATA                 DATA           0004:00001b60  ! 00000000
+fgets.c         _TEXT                 CODE           0002:0000a4a0  ! 0000007e
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001b60  ! 00000000
+strcspn.c       _TEXT                 CODE           0002:0000a520  ! 00000053
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001b60  ! 00000000
+glimport.asm    _TEXT                 CODE           0002:0000a574  ! 00000008
+                _DATA                 DATA           0004:00001b60  ! 00000000
+                ENTRYNAMES            CODE           0002:00017d34  ! 00000a70
+                ENTRYTHUNKS           CODE           0002:000187a4  ! 0000028a
+                ENTRYTABLE            CODE           0002:00018a30  ! 00000208
+disable.c       _TEXT                 CODE           0002:0000a580  ! 00000002
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001b60  ! 00000000
+enable.c        _TEXT                 CODE           0002:0000a590  ! 00000002
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001b60  ! 00000000
+strncpy.c       _TEXT                 CODE           0002:0000a5a0  ! 00000036
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001b60  ! 00000000
+strchr.c        _TEXT                 CODE           0002:0000a5e0  ! 0000001b
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001b60  ! 00000000
+vsprintf.c      _TEXT                 CODE           0002:0000a600  ! 00000045
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001b60  ! 00000000
+exit.c          _TEXT                 CODE           0002:0000a645  ! 00000032
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001b60  ! 00000008
+memavl.c        _TEXT                 CODE           0002:0000a680  ! 00000035
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001b68  ! 00000000
+fscanf.c        _TEXT                 CODE           0002:0000a6c0  ! 000000f8
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001b68  ! 00000000
+sprintf.c       _TEXT                 CODE           0002:0000a7c0  ! 00000018
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001b68  ! 00000000
+xmsg.c          _TEXT                 CODE           0002:0000a7e0  ! 0000003b
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001b68  ! 00000000
+crwdata         _TEXT                 CODE           0002:0000a81b  ! 00000001
+                _DATA                 DATA           0004:00001b68  ! 00000040
+math87e.c       _TEXT                 CODE           0002:0000a81c  ! 00000074
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001ba8  ! 00000000
+setefg.c        _TEXT                 CODE           0002:0000a890  ! 00000015
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001ba8  ! 00000000
+dosinite.asm    _TEXT                 CODE           0002:0000a8a6  ! 000001e5
+                _DATA                 DATA           0004:00001ba8  ! 00000049
+chk8087.c       _TEXT                 CODE           0002:0000aa90  ! 00000136
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001bf4  ! 0000001e
+fprtf.c         _TEXT                 CODE           0002:0000abd0  ! 000000cb
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001c14  ! 00000000
+chipvar         _TEXT                 CODE           0002:0000ac9c  ! 00000000
+                _DATA                 DATA           0004:00001c14  ! 00000004
+chipr32.asm     _TEXT                 CODE           0002:0000ac9c  ! 00000572
+                _DATA                 DATA           0004:00001c18  ! 00000000
+                DATA                  DATA           0004:000021a4  ! 00000042
+                CONST                 DATA           0004:000014a8  ! 00000000
+                BSS                   BSS            0004:0000d5bc  ! 00000000
+mem.c           _TEXT                 CODE           0002:0000b210  ! 000001e9
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001c18  ! 00000000
+__stos          _TEXT                 CODE           0002:0000b400  ! 000000a6
+                _DATA                 DATA           0004:00001c18  ! 00000000
+environ.c       _TEXT                 CODE           0002:0000b4b0  ! 00000000
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001c18  ! 00000000
+                _BSS                  BSS            0004:0000d2dc  ! 0000000c
+                XIB                   DATA           0004:0000213e  ! 00000000
+                XI                    DATA           0004:0000215c  ! 00000006
+                XIE                   DATA           0004:00002180  ! 00000000
+                YIB                   DATA           0004:00002180  ! 00000000
+                YI                    DATA           0004:0000218c  ! 00000006
+                YIE                   DATA           0004:000021a4  ! 00000000
+mbterm.c        _TEXT                 CODE           0002:0000b4b0  ! 00000033
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001c18  ! 00000000
+mbsnextc.c      _TEXT                 CODE           0002:0000b4f0  ! 00000028
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001c18  ! 00000000
+mbcupper.c      _TEXT                 CODE           0002:0000b520  ! 0000002a
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001c18  ! 00000000
+mbsinc.c        _TEXT                 CODE           0002:0000b550  ! 00000026
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001c18  ! 00000000
+fputs.c         _TEXT                 CODE           0002:0000b580  ! 00000095
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001c18  ! 00000000
+scnf.c          _TEXT                 CODE           0002:0000b620  ! 00001009
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001c18  ! 00000000
+cmain386.c      _TEXT                 CODE           0002:0000c630  ! 0000003e
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001c18  ! 00000000
+initrtns.c      _TEXT                 CODE           0002:0000c670  ! 000000e5
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001c18  ! 00000000
+dosseg          _TEXT                 CODE           0002:0000c758  ! 00000000
+                _DATA                 DATA           0004:00001c18  ! 00000000
+uselfn.c        _TEXT                 CODE           0002:0000c760  ! 00000000
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001c18  ! 00000001
+segread.c       _TEXT                 CODE           0002:0000c760  ! 0000002a
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001c1c  ! 00000000
+intx386.c       _TEXT                 CODE           0002:0000c790  ! 00000025
+                CONST                 DATA           0004:000014a8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001c1c  ! 00000000
+initfile.c      _TEXT                 CODE           0002:0000c7c0  ! 0000007d
+                CONST                 DATA           0004:000014a8  ! 0000002e
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001c1c  ! 00000000
+ioexit.c        _TEXT                 CODE           0002:0000c840  ! 0000008f
+                CONST                 DATA           0004:000014d8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001c1c  ! 00000000
+ioalloc.c       _TEXT                 CODE           0002:0000c8d0  ! 00000097
+                CONST                 DATA           0004:000014d8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001c1c  ! 00000000
+flush.c         _TEXT                 CODE           0002:0000c970  ! 0000010e
+                CONST                 DATA           0004:000014d8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001c1c  ! 00000000
+errno.c         _TEXT                 CODE           0002:0000ca80  ! 00000006
+                CONST                 DATA           0004:000014d8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001c1c  ! 00000000
+                _BSS                  BSS            0004:0000d2e8  ! 00000004
+flushall.c      _TEXT                 CODE           0002:0000ca90  ! 0000004b
+                CONST                 DATA           0004:000014d8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001c1c  ! 00000000
+comtflag.c      _TEXT                 CODE           0002:0000cae0  ! 00000000
+                CONST                 DATA           0004:000014d8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001c1c  ! 00000004
+textmode.c      _TEXT                 CODE           0002:0000cae0  ! 00000000
+                CONST                 DATA           0004:000014d8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001c20  ! 00000004
+tolower.c       _TEXT                 CODE           0002:0000cae0  ! 00000015
+                CONST                 DATA           0004:000014d8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001c24  ! 00000000
+open.c          _TEXT                 CODE           0002:0000cb00  ! 000002bd
+                CONST                 DATA           0004:000014d8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001c24  ! 00000000
+fseek.c         _TEXT                 CODE           0002:0000cdc0  ! 00000177
+                CONST                 DATA           0004:000014d8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001c24  ! 00000000
+chktty.c        _TEXT                 CODE           0002:0000cf40  ! 00000035
+                CONST                 DATA           0004:000014d8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001c24  ! 00000000
+freefp.c        _TEXT                 CODE           0002:0000cf80  ! 0000004a
+                CONST                 DATA           0004:000014d8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001c24  ! 00000000
+allocfp.c       _TEXT                 CODE           0002:0000cfd0  ! 000000a1
+                CONST                 DATA           0004:000014d8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001c24  ! 00000000
+qread.c         _TEXT                 CODE           0002:0000d080  ! 0000002d
+                CONST                 DATA           0004:000014d8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001c24  ! 00000000
+fgetc.c         _TEXT                 CODE           0002:0000d0b0  ! 000001b0
+                CONST                 DATA           0004:000014d8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001c24  ! 00000000
+__lseek.c       _TEXT                 CODE           0002:0000d260  ! 0000004c
+                CONST                 DATA           0004:000014d8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001c24  ! 00000000
+_clse.c         _TEXT                 CODE           0002:0000d2b0  ! 0000004b
+                CONST                 DATA           0004:000014d8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001c24  ! 00000000
+nmemneed.c      _TEXT                 CODE           0002:0000d300  ! 00000003
+                CONST                 DATA           0004:000014d8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001c24  ! 00000000
+grownear.c      _TEXT                 CODE           0002:0000d310  ! 000005ff
+                CONST                 DATA           0004:000014d8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001c24  ! 00000000
+chipt32.asm     _TEXT                 CODE           0002:0000d910  ! 000000b2
+                _DATA                 DATA           0004:00001c24  ! 00000000
+                DATA                  DATA           0004:000021e8  ! 00000018
+chipw32.asm     _TEXT                 CODE           0002:0000d9c4  ! 00000035
+                _DATA                 DATA           0004:00001c24  ! 00000000
+                DATA                  DATA           0004:00002200  ! 00000000
+setbits.c       _TEXT                 CODE           0002:0000da00  ! 0000003a
+                CONST                 DATA           0004:000014d8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000000
+                _DATA                 DATA           0004:00001c24  ! 00000000
+bits.c          _TEXT                 CODE           0002:0000da40  ! 00000000
+                CONST                 DATA           0004:000014d8  ! 00000000
+                CONST2                DATA           0004:0000168c  ! 00000008
+                _DATA                 DATA           0004:00001c24  ! 00000000
+D:\TDFX\devel\swlibs\dosdll\import\lib\loadme.asm
+                _TEXT                 CODE           0002:0000da40  ! 0000008c
+                _DATA                 DATA           0004:00001c24  ! 00000086
+prtf.c          _TEXT                 CODE           0002:0000dad0  ! 00000e68
+                CONST                 DATA           0004:000014d8  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001cac  ! 00000000
+ungetc.c        _TEXT                 CODE           0002:0000e940  ! 000000bb
+                CONST                 DATA           0004:000014d8  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001cac  ! 00000000
+enterdb.c       _TEXT                 CODE           0002:0000ea00  ! 0000002b
+                CONST                 DATA           0004:000014d8  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001cac  ! 00000001
+math2err.c      _TEXT                 CODE           0002:0000ea2b  ! 00000173
+                CONST                 DATA           0004:000014d8  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001cb0  ! 00000000
+noefgfmt.c      _TEXT                 CODE           0002:0000eba0  ! 0000000c
+                CONST                 DATA           0004:000014d8  ! 00000022
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001cb0  ! 00000008
+efgfmt.c        _TEXT                 CODE           0002:0000ebac  ! 00000205
+                CONST                 DATA           0004:000014fc  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001cb8  ! 00000000
+cnvs2d.c        _TEXT                 CODE           0002:0000edb1  ! 0000002c
+                CONST                 DATA           0004:000014fc  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001cb8  ! 00000000
+emu387.asm      _TEXT                 CODE           0002:0000ede0  ! 0000357e
+                _DATA                 DATA           0004:00001cb8  ! 0000007e
+hook387.c       _TEXT                 CODE           0002:00012360  ! 00000108
+                CONST                 DATA           0004:000014fc  ! 00000010
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001d38  ! 00000002
+                _BSS                  BSS            0004:0000d2ec  ! 00000080
+8087cw.c        _TEXT                 CODE           0002:00012470  ! 00000000
+                CONST                 DATA           0004:0000150c  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001d3c  ! 00000002
+save8087.c      _TEXT                 CODE           0002:00012470  ! 00000001
+                CONST                 DATA           0004:0000150c  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001d40  ! 00000008
+init8087        _TEXT                 CODE           0002:00012474  ! 00000033
+                _DATA                 DATA           0004:00001d48  ! 00000000
+grabfp87.c      _TEXT                 CODE           0002:000124b0  ! 0000005b
+                CONST                 DATA           0004:0000150c  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001d48  ! 00000000
+chipbug.c       _TEXT                 CODE           0002:00012510  ! 00000056
+                CONST                 DATA           0004:0000150c  ! 00000008
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001d48  ! 00000000
+                XIB                   DATA           0004:0000213e  ! 00000000
+                XI                    DATA           0004:00002162  ! 00000006
+                XIE                   DATA           0004:00002180  ! 00000000
+setenvp.c       _TEXT                 CODE           0002:00012570  ! 00000142
+                CONST                 DATA           0004:00001514  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001d48  ! 00000000
+                _BSS                  BSS            0004:0000d36c  ! 00000004
+mbislead.c      _TEXT                 CODE           0002:000126c0  ! 0000002b
+                CONST                 DATA           0004:00001514  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001d48  ! 00000000
+                _BSS                  BSS            0004:0000d370  ! 00000101
+                XIB                   DATA           0004:0000213e  ! 00000000
+                XI                    DATA           0004:00002168  ! 00000006
+                XIE                   DATA           0004:00002180  ! 00000000
+mbinit.c        _TEXT                 CODE           0002:000126eb  ! 00000109
+                CONST                 DATA           0004:00001514  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001d48  ! 00000004
+mbdtoupp.c      _TEXT                 CODE           0002:00012800  ! 00000016
+                CONST                 DATA           0004:00001514  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001d4c  ! 00000000
+toupper.c       _TEXT                 CODE           0002:00012816  ! 00000015
+                CONST                 DATA           0004:00001514  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001d4c  ! 00000000
+isdigit.c       _TEXT                 CODE           0002:0001282b  ! 0000002e
+                CONST                 DATA           0004:00001514  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001d4c  ! 00000000
+isspace.c       _TEXT                 CODE           0002:00012859  ! 0000002e
+                CONST                 DATA           0004:00001514  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001d4c  ! 00000000
+mbtowc.c        _TEXT                 CODE           0002:00012890  ! 00000094
+                CONST                 DATA           0004:00001514  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001d4c  ! 00000000
+fdfs386         _TEXT                 CODE           0002:00012924  ! 0000004c
+                _DATA                 DATA           0004:00001d4c  ! 00000000
+i8m             _TEXT                 CODE           0002:00012970  ! 0000001c
+                _DATA                 DATA           0004:00001d4c  ! 00000000
+cinit.c         _TEXT                 CODE           0002:00012990  ! 00000044
+                CONST                 DATA           0004:00001514  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001d4c  ! 00000000
+___argc.c       _TEXT                 CODE           0002:000129e0  ! 00000000
+                CONST                 DATA           0004:00001514  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001d4c  ! 00000000
+                _BSS                  BSS            0004:0000d474  ! 00000008
+sgdef086        _TEXT                 CODE           0002:000129e0  ! 00000000
+                _DATA                 DATA           0004:00001d4c  ! 00000000
+                XIB                   DATA           0004:0000213e  ! 00000000
+                XI                    DATA           0004:0000216e  ! 00000000
+                XIE                   DATA           0004:00002180  ! 00000000
+                YIB                   DATA           0004:00002180  ! 00000000
+                YI                    DATA           0004:00002192  ! 00000000
+                YIE                   DATA           0004:000021a4  ! 00000000
+int386xa        _TEXT                 CODE           0002:000129e0  ! 000003eb
+                _DATA                 DATA           0004:00001d4c  ! 00000000
+qwrit.c         _TEXT                 CODE           0002:00012dd0  ! 00000078
+                CONST                 DATA           0004:00001514  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001d4c  ! 00000000
+fsync.c         _TEXT                 CODE           0002:00012e50  ! 0000000e
+                CONST                 DATA           0004:00001514  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001d4c  ! 00000000
+opendos.c       _TEXT                 CODE           0002:00012e60  ! 00000020
+                CONST                 DATA           0004:00001514  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001d4c  ! 00000000
+iomode.c        _TEXT                 CODE           0002:00012e80  ! 0000003f
+                CONST                 DATA           0004:00001514  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001d4c  ! 00000058
+isatt.c         _TEXT                 CODE           0002:00012ec0  ! 0000002a
+                CONST                 DATA           0004:00001514  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001da4  ! 00000000
+doserrno.c      _TEXT                 CODE           0002:00012ef0  ! 00000006
+                CONST                 DATA           0004:00001514  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001da4  ! 00000000
+                _BSS                  BSS            0004:0000d47c  ! 00000004
+umaskval.c      _TEXT                 CODE           0002:00012f00  ! 00000000
+                CONST                 DATA           0004:00001514  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001da4  ! 00000002
+creatdos.c      _TEXT                 CODE           0002:00012f00  ! 0000003e
+                CONST                 DATA           0004:00001514  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001da8  ! 00000000
+stiomode.c      _TEXT                 CODE           0002:00012f40  ! 00000139
+                CONST                 DATA           0004:00001514  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001da8  ! 00000000
+                _BSS                  BSS            0004:0000d480  ! 00000004
+                YIB                   DATA           0004:00002180  ! 00000000
+                YI                    DATA           0004:00002192  ! 00000006
+                YIE                   DATA           0004:000021a4  ! 00000000
+dosret.c        _TEXT                 CODE           0002:00013080  ! 00000092
+                CONST                 DATA           0004:00001514  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001da8  ! 00000014
+lseek.c         _TEXT                 CODE           0002:00013120  ! 0000003d
+                CONST                 DATA           0004:00001514  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001dbc  ! 00000000
+tell.c          _TEXT                 CODE           0002:00013160  ! 00000012
+                CONST                 DATA           0004:00001514  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001dbc  ! 00000000
+gtche.c         _TEXT                 CODE           0002:00013180  ! 0000001c
+                CONST                 DATA           0004:00001514  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001dbc  ! 00000000
+heapen.c        _TEXT                 CODE           0002:000131a0  ! 00000010
+                CONST                 DATA           0004:00001514  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001dbc  ! 00000004
+nheapmin.c      _TEXT                 CODE           0002:000131b0  ! 000001b0
+                CONST                 DATA           0004:00001514  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001dc0  ! 00000000
+nheapunl.c      _TEXT                 CODE           0002:00013360  ! 00000066
+                CONST                 DATA           0004:00001514  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001dc0  ! 00000000
+minreal.c       _TEXT                 CODE           0002:000133d0  ! 00000000
+                CONST                 DATA           0004:00001514  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001dc0  ! 00000000
+                _BSS                  BSS            0004:0000d484  ! 00000004
+amblksiz.c      _TEXT                 CODE           0002:000133d0  ! 00000000
+                CONST                 DATA           0004:00001514  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001dc0  ! 00000004
+sbrk.c          _TEXT                 CODE           0002:000133d0  ! 000001bb
+                CONST                 DATA           0004:00001514  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001dc4  ! 00000000
+chipa32.asm     _TEXT                 CODE           0002:00013590  ! 00000201
+                _DATA                 DATA           0004:00001dc4  ! 00000000
+                CONST                 DATA           0004:00001514  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                DATA                  DATA           0004:00002200  ! 00000198
+                BSS                   BSS            0004:0000d5bc  ! 00000000
+D:\TDFX\devel\swlibs\dosdll\import\lib\dllload.c
+                _TEXT                 CODE           0002:000137a0  ! 00000b6a
+                CONST                 DATA           0004:00001514  ! 000000c4
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001dc4  ! 0000008c
+                _BSS                  BSS            0004:0000d490  ! 0000010d
+D:\TDFX\devel\swlibs\dosdll\import\lib\ldrcall.asm
+                _TEXT                 CODE           0002:0001430c  ! 00000378
+                _DATA                 DATA           0004:00001e50  ! 00000000
+                DLLCODE16             CODE           0003:00000000    00000048
+wctomb.c        _TEXT                 CODE           0002:00014690  ! 00000034
+                CONST                 DATA           0004:000015d8  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001e50  ! 00000000
+itoa.c          _TEXT                 CODE           0002:000146d0  ! 0000009e
+                CONST                 DATA           0004:000015d8  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001e50  ! 00000000
+strlen.c        _TEXT                 CODE           0002:00014770  ! 00000019
+                CONST                 DATA           0004:000015d8  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001e50  ! 00000000
+strupr.c        _TEXT                 CODE           0002:00014790  ! 0000001e
+                CONST                 DATA           0004:000015d8  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001e50  ! 00000000
+lltoa.c         _TEXT                 CODE           0002:000147b0  ! 000000af
+                CONST                 DATA           0004:000015d8  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001e50  ! 00000000
+ltoa.c          _TEXT                 CODE           0002:00014860  ! 0000009e
+                CONST                 DATA           0004:000015d8  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001e50  ! 00000000
+_matherr.c      _TEXT                 CODE           0002:000148fe  ! 00000320
+                CONST                 DATA           0004:000015d8  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000000
+                _DATA                 DATA           0004:00001e50  ! 00000004
+hugeval.c       _TEXT                 CODE           0002:00014c20  ! 00000000
+                CONST                 DATA           0004:000015d8  ! 00000000
+                CONST2                DATA           0004:00001694  ! 00000008
+                _DATA                 DATA           0004:00001e54  ! 00000000
+rtcntrl.c       _TEXT                 CODE           0002:00014c20  ! 00000006
+                CONST                 DATA           0004:000015d8  ! 00000000
+                CONST2                DATA           0004:0000169c  ! 00000000
+                _DATA                 DATA           0004:00001e54  ! 00000001
+ldcvt.c         _TEXT                 CODE           0002:00014c26  ! 00000d7f
+                CONST                 DATA           0004:000015d8  ! 00000000
+                CONST2                DATA           0004:0000169c  ! 00000000
+                _DATA                 DATA           0004:00001e58  ! 000000a8
+strtod.c        _TEXT                 CODE           0002:000159a5  ! 00000617
+                CONST                 DATA           0004:000015d8  ! 00000000
+                CONST2                DATA           0004:0000169c  ! 00000000
+                _DATA                 DATA           0004:00001f00  ! 00000000
+fpexcept.c      _TEXT                 CODE           0002:00015fc0  ! 0000000b
+                CONST                 DATA           0004:000015d8  ! 00000000
+                CONST2                DATA           0004:0000169c  ! 00000000
+                _DATA                 DATA           0004:00001f00  ! 00000000
+fpe387          _TEXT                 CODE           0002:00015fcc  ! 00000074
+                _DATA                 DATA           0004:00001f00  ! 0000000a
+dpmihost.c      _TEXT                 CODE           0002:00016040  ! 0000002b
+                CONST                 DATA           0004:000015d8  ! 00000000
+                CONST2                DATA           0004:0000169c  ! 00000000
+                _DATA                 DATA           0004:00001f0c  ! 00000001
+                XIB                   DATA           0004:0000213e  ! 00000000
+                XI                    DATA           0004:0000216e  ! 00000006
+                XIE                   DATA           0004:00002180  ! 00000000
+fpeinth         _TEXT                 CODE           0002:0001606c  ! 00000247
+                _DATA                 DATA           0004:00001f10  ! 0000021c
+clearenv.c      _TEXT                 CODE           0002:000162c0  ! 000000ce
+                CONST                 DATA           0004:000015d8  ! 00000000
+                CONST2                DATA           0004:0000169c  ! 00000000
+                _DATA                 DATA           0004:0000212c  ! 00000000
+mbisdbcs.c      _TEXT                 CODE           0002:00016390  ! 00000000
+                CONST                 DATA           0004:000015d8  ! 00000000
+                CONST2                DATA           0004:0000169c  ! 00000000
+                _DATA                 DATA           0004:0000212c  ! 00000004
+getltdos.c      _TEXT                 CODE           0002:00016390  ! 0000012e
+                CONST                 DATA           0004:000015d8  ! 00000000
+                CONST2                DATA           0004:0000169c  ! 00000000
+                _DATA                 DATA           0004:00002130  ! 00000000
+getcpdos.c      _TEXT                 CODE           0002:000164c0  ! 000000d8
+                CONST                 DATA           0004:000015d8  ! 00000000
+                CONST2                DATA           0004:0000169c  ! 00000000
+                _DATA                 DATA           0004:00002130  ! 00000000
+istable.c       _TEXT                 CODE           0002:000165a0  ! 00000000
+                CONST                 DATA           0004:000015d8  ! 00000000
+                CONST2                DATA           0004:0000169c  ! 00000101
+                _DATA                 DATA           0004:00002130  ! 00000000
+filedos.c       _TEXT                 CODE           0002:000165a0  ! 00000021
+                CONST                 DATA           0004:000015d8  ! 00000000
+                CONST2                DATA           0004:000017a0  ! 00000000
+                _DATA                 DATA           0004:00002130  ! 00000000
+doserror        _TEXT                 CODE           0002:000165c4  ! 00000028
+                _DATA                 DATA           0004:00002130  ! 00000000
+nrealloc.c      _TEXT                 CODE           0002:000165f0  ! 000000cd
+                CONST                 DATA           0004:000015d8  ! 00000000
+                CONST2                DATA           0004:000017a0  ! 00000000
+                _DATA                 DATA           0004:00002130  ! 00000000
+iomodtty.c      _TEXT                 CODE           0002:000166c0  ! 00000041
+                CONST                 DATA           0004:000015d8  ! 00000000
+                CONST2                DATA           0004:000017a0  ! 00000000
+                _DATA                 DATA           0004:00002130  ! 00000000
+seterrno.c      _TEXT                 CODE           0002:00016701  ! 00000026
+                CONST                 DATA           0004:000015d8  ! 00000000
+                CONST2                DATA           0004:000017a0  ! 00000000
+                _DATA                 DATA           0004:00002130  ! 00000000
+chipd32.asm     _TEXT                 CODE           0002:00016728  ! 00000720
+                _DATA                 DATA           0004:00002130  ! 00000000
+                DATA                  DATA           0004:00002398  ! 0000011c
+                CONST                 DATA           0004:000015d8  ! 00000000
+                BSS                   BSS            0004:0000d5bc  ! 00000000
+D:\TDFX\devel\swlibs\dosdll\import\lib\dllloads.asm
+                _TEXT                 CODE           0002:00016e48  ! 00000088
+                _DATA                 DATA           0004:00002130  ! 00000002
+argcv.c         _TEXT                 CODE           0002:00016ed0  ! 00000000
+                CONST                 DATA           0004:000015d8  ! 00000000
+                CONST2                DATA           0004:000017a0  ! 00000000
+                _DATA                 DATA           0004:00002134  ! 00000000
+                _BSS                  BSS            0004:0000d5a0  ! 00000010
+                XIB                   DATA           0004:0000213e  ! 00000000
+                XI                    DATA           0004:00002174  ! 00000006
+                XIE                   DATA           0004:00002180  ! 00000000
+                YIB                   DATA           0004:00002180  ! 00000000
+                YI                    DATA           0004:00002198  ! 00000006
+                YIE                   DATA           0004:000021a4  ! 00000000
+alphabet.c      _TEXT                 CODE           0002:00016ed0  ! 00000000
+                CONST                 DATA           0004:000015d8  ! 00000000
+                CONST2                DATA           0004:000017a0  ! 00000025
+                _DATA                 DATA           0004:00002134  ! 00000000
+matherr.c       _TEXT                 CODE           0002:00016ed0  ! 00000003
+                CONST                 DATA           0004:000015d8  ! 00000000
+                CONST2                DATA           0004:000017c8  ! 00000000
+                _DATA                 DATA           0004:00002134  ! 00000000
+iobaddr.c       _TEXT                 CODE           0002:00016ee0  ! 0000002e
+                CONST                 DATA           0004:000015d8  ! 00000000
+                CONST2                DATA           0004:000017c8  ! 00000000
+                _DATA                 DATA           0004:00002134  ! 00000000
+mathint.c       _TEXT                 CODE           0002:00016f0e  ! 00000000
+                CONST                 DATA           0004:000015d8  ! 00000000
+                CONST2                DATA           0004:000017c8  ! 00000000
+                _DATA                 DATA           0004:00002134  ! 00000008
+fenv.c          _TEXT                 CODE           0002:00016f10  ! 000001c8
+                CONST                 DATA           0004:000015d8  ! 00000000
+                CONST2                DATA           0004:000017c8  ! 0000001c
+                _DATA                 DATA           0004:0000213c  ! 00000000
+ldclass.c       _TEXT                 CODE           0002:000170d8  ! 0000005f
+                CONST                 DATA           0004:000015d8  ! 00000000
+                CONST2                DATA           0004:000017e4  ! 00000000
+                _DATA                 DATA           0004:0000213c  ! 00000000
+i8s             _TEXT                 CODE           0002:00017138  ! 0000004f
+                _DATA                 DATA           0004:0000213c  ! 00000000
+zbuf2ld.c       _TEXT                 CODE           0002:00017187  ! 00000113
+                CONST                 DATA           0004:000015d8  ! 00000000
+                CONST2                DATA           0004:000017e4  ! 00000000
+                _DATA                 DATA           0004:0000213c  ! 00000000
+bufld386        _TEXT                 CODE           0002:0001729c  ! 000000a3
+                _DATA                 DATA           0004:0000213c  ! 00000000
+inf_nan.c       _TEXT                 CODE           0002:0001733f  ! 00000028
+                CONST                 DATA           0004:000015d8  ! 00000000
+                CONST2                DATA           0004:000017e4  ! 00000000
+                _DATA                 DATA           0004:0000213c  ! 00000000
+fpephar         _TEXT                 CODE           0002:00017368  ! 000000dc
+                _DATA                 DATA           0004:0000213c  ! 00000000
+fpedos4g        _TEXT                 CODE           0002:00017444  ! 0000003e
+                _DATA                 DATA           0004:0000213c  ! 00000000
+inirmsel.c      _TEXT                 CODE           0002:00017490  ! 00000121
+                CONST                 DATA           0004:000015d8  ! 00000050
+                CONST2                DATA           0004:000017e4  ! 00000000
+                _DATA                 DATA           0004:0000213c  ! 00000001
+                _BSS                  BSS            0004:0000d5b0  ! 00000002
+                XIB                   DATA           0004:0000213e  ! 00000000
+                XI                    DATA           0004:0000217a  ! 00000006
+                XIE                   DATA           0004:00002180  ! 00000000
+                YIB                   DATA           0004:00002180  ! 00000000
+                YI                    DATA           0004:0000219e  ! 00000006
+                YIE                   DATA           0004:000021a4  ! 00000000
+nmsize.c        _TEXT                 CODE           0002:000175c0  ! 0000000f
+                CONST                 DATA           0004:00001628  ! 00000000
+                CONST2                DATA           0004:000017e4  ! 00000000
+                _DATA                 DATA           0004:00002140  ! 00000000
+nexpand.c       _TEXT                 CODE           0002:000175d0  ! 0000008e
+                CONST                 DATA           0004:00001628  ! 00000000
+                CONST2                DATA           0004:000017e4  ! 00000000
+                _DATA                 DATA           0004:00002140  ! 00000000
+_iheapmi.gas    _TEXT                 CODE           0002:00017660  ! 00000005
+                _DATA                 DATA           0004:00002140  ! 00000000
+_iaccess.gas    _TEXT                 CODE           0002:00017668  ! 00000005
+                _DATA                 DATA           0004:00002140  ! 00000000
+searchen.c      _TEXT                 CODE           0002:00017670  ! 00000171
+                CONST                 DATA           0004:00001628  ! 00000000
+                CONST2                DATA           0004:000017e4  ! 00000000
+                _DATA                 DATA           0004:00002140  ! 00000000
+strrchr.c       _TEXT                 CODE           0002:000177f0  ! 0000001d
+                CONST                 DATA           0004:00001628  ! 00000000
+                CONST2                DATA           0004:000017e4  ! 00000000
+                _DATA                 DATA           0004:00002140  ! 00000000
+initargv.c      _TEXT                 CODE           0002:00017810  ! 00000214
+                CONST                 DATA           0004:00001628  ! 00000000
+                CONST2                DATA           0004:000017e4  ! 00000000
+                _DATA                 DATA           0004:00002140  ! 00000000
+                _BSS                  BSS            0004:0000d5b4  ! 00000004
+_expand.c       _TEXT                 CODE           0002:00017a30  ! 0000014c
+                CONST                 DATA           0004:00001628  ! 00000000
+                CONST2                DATA           0004:000017e4  ! 00000000
+                _DATA                 DATA           0004:00002140  ! 00000000
+accss.c         _TEXT                 CODE           0002:00017b80  ! 00000044
+                CONST                 DATA           0004:00001628  ! 00000000
+                CONST2                DATA           0004:000017e4  ! 00000000
+                _DATA                 DATA           0004:00002140  ! 00000000
+gtcwd.c         _TEXT                 CODE           0002:00017bd0  ! 000000a8
+                CONST                 DATA           0004:00001628  ! 00000000
+                CONST2                DATA           0004:000017e4  ! 00000000
+                _DATA                 DATA           0004:00002140  ! 00000000
+strncat.c       _TEXT                 CODE           0002:00017c80  ! 00000034
+                CONST                 DATA           0004:00001628  ! 00000000
+                CONST2                DATA           0004:000017e4  ! 00000000
+                _DATA                 DATA           0004:00002140  ! 00000000
+strcat.c        _TEXT                 CODE           0002:00017cc0  ! 00000035
+                CONST                 DATA           0004:00001628  ! 00000000
+                CONST2                DATA           0004:000017e4  ! 00000000
+                _DATA                 DATA           0004:00002140  ! 00000000
+histsplt.c      _TEXT                 CODE           0002:00017d00  ! 00000000
+                CONST                 DATA           0004:00001628  ! 00000000
+                CONST2                DATA           0004:000017e4  ! 00000000
+                _DATA                 DATA           0004:00002140  ! 00000000
+                _BSS                  BSS            0004:0000d5b8  ! 00000004
+gfattdos.c      _TEXT                 CODE           0002:00017d00  ! 0000001c
+                CONST                 DATA           0004:00001628  ! 00000000
+                CONST2                DATA           0004:000017e4  ! 00000000
+                _DATA                 DATA           0004:00002140  ! 00000000
+_getdcwd.c      _TEXT                 CODE           0002:00017d20  ! 00000014
+                CONST                 DATA           0004:00001628  ! 00000000
+                CONST2                DATA           0004:000017e4  ! 00000000
+                _DATA                 DATA           0004:00002140  ! 00000000
+
+
+                        +----------------------+
+                        |   Imported Symbols   |
+                        +----------------------+
+
+Symbol                              Module
+======                              ======
+
+
+
+                        +--------------------+
+                        |   Libraries Used   |
+                        +--------------------+
+
+C:\GLIDE243\Lib\Dos\Stack\GLIDE2X.lib
+C:\WATCOM\lib386\dos\emu387.lib
+C:\WATCOM\lib386\math387s.lib
+C:\WATCOM\lib386\dos\clib3s.lib
+
+
+                        +-----------------------+
+                        |   Linker Statistics   |
+                        +-----------------------+
+
+Stack size:  ffff (65535.)
+Memory size:  0003624f (221775.)
+Entry point address: 0002:00009768
+Stub file: C:\WATCOM\BINW\wstub.exe
+Link time: 00:00.84

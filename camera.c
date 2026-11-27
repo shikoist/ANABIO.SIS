@@ -175,9 +175,12 @@ void RotateCameraAroundPos(
 
     // Place the camera in orbit around the target
     // angle = 0  -> camera at +Z from the target
-    camera.pos_x = pos_x + distance * fast_sin(a);
+    // camera.pos_x = pos_x + distance * fast_sin(a);
+    // camera.pos_y = pos_y;
+    // camera.pos_z = pos_z + distance * fast_cos(a);
+    camera.pos_x = pos_x + distance * (float)sin((double)a);
     camera.pos_y = pos_y;
-    camera.pos_z = pos_z + distance * fast_cos(a);
+    camera.pos_z = pos_z + distance * (float)cos((double)a);
 
     // Direction from the camera to the target
     dx = pos_x - camera.pos_x;
