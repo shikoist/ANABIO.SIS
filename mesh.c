@@ -1169,6 +1169,8 @@ void DrawMesh(Mesh* mesh, Texture* texture, float pos_x, float pos_y, float pos_
 
             // 2. Проверка на "тощесть" треугольника (соотношение сторон)
             // Если одна сторона намного длиннее других — Voodoo зависнет
+
+            //Finally, that skip fixed hardware crash!
             {
                 float len1 = (screen[1].x - screen[0].x)*(screen[1].x - screen[0].x) + (screen[1].y - screen[0].y)*(screen[1].y - screen[0].y);
                 float len2 = (screen[2].x - screen[1].x)*(screen[2].x - screen[1].x) + (screen[2].y - screen[1].y)*(screen[2].y - screen[1].y);

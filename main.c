@@ -5,7 +5,8 @@
 ************************************************************************/
 
 // MAIN.C - start
-#define MAX_TMU            3
+#define MAX_TMU 3
+#define FRAME_HISTORY_SIZE 256
 
 #include <stdarg.h>
 #include <i86.h>   // for MK_FP
@@ -43,6 +44,8 @@ unsigned int build = 0;
 
 unsigned int current_screen = 0;
 
+
+
 GrHwConfiguration hwconfig;
 FxI32 num_tmu = 0; // Number of TMU
 
@@ -69,6 +72,142 @@ GrColor_t backColor;
 
 Font fpsFont;
 char fpsString[80];
+
+
+float frame_times[FRAME_HISTORY_SIZE];
+int frame_history_index = 0;
+
+void DrawFrameTimeGraph(void) {
+   GrState grState;
+   GrVertex v1, v2, v3, v4;
+   int i;
+   int x, y;
+   float max_time = 133.3f; // 30 FPS = 33.3 мс
+   float max_fps = 120;
+
+   GrColor_t frameBackColor = 0xFF000000;
+   GrColor_t frameColor = 0xFF555555;
+   GrColor_t deltaTimeColor = 0xFFFFFF00;
+   
+   int graph_w = FRAME_HISTORY_SIZE;
+   int graph_h = 50;
+   int graph_x = 1;
+   int graph_y = SCREEN_HEIGHT - graph_h; // Рисуем в левом нижнем углу
+   
+
+   float scale_y = (float)graph_h / max_fps;
+
+   grGlideGetState(&grState);
+
+   // Отключаем текстуры для TMU0
+   grTexCombine(GR_TMU0, 
+      GR_COMBINE_FUNCTION_ZERO, GR_COMBINE_FACTOR_ZERO,
+      GR_COMBINE_FUNCTION_ZERO, GR_COMBINE_FACTOR_ZERO, 
+      FXFALSE, FXFALSE);
+   
+   // Только постоянный цвет
+   grColorCombine(GR_COMBINE_FUNCTION_LOCAL, GR_COMBINE_FACTOR_NONE,
+                  GR_COMBINE_LOCAL_CONSTANT, GR_COMBINE_OTHER_NONE, FXFALSE);
+
+   // 3. ВАЖНО: Отключаем проверку Z-буфера для 2D-элементов!
+   // Иначе линии будут перекрывать друг друга неправильно.
+   grDepthBufferFunction(GR_CMP_ALWAYS);
+   grDepthMask(FXFALSE);
+   grCullMode(GR_CULL_DISABLE);
+
+   // Рисуем фон графика (чёрный)
+   grConstantColorValue(frameBackColor);
+   v1.oow = 1.0f; v2.oow = 1.0f; v3.oow = 1.0f; v4.oow = 1.0f;
+   
+   v1.x = graph_x; v1.y = graph_y;
+   v2.x = graph_x; v2.y = graph_y + graph_h;
+   v3.x = graph_x + graph_w; v3.y = graph_y + graph_h;
+   v4.x = graph_x + graph_w; v4.y = graph_y;
+   //grAADrawTriangle(&v1, &v2, &v3, FXTRUE, FXTRUE, FXTRUE);
+   //grAADrawTriangle(&v3, &v4, &v1, FXTRUE, FXTRUE, FXTRUE);
+   grDrawTriangle(&v1, &v2, &v3);
+   grDrawTriangle(&v3, &v4, &v1);
+   
+   // Рисуем рамку графика (тёмно-серый)
+   grConstantColorValue(frameColor);
+   v1.oow = 1.0f; v2.oow = 1.0f;
+   
+   // Середина графика
+   v1.x = graph_x; v1.y = graph_y + graph_h / 2;
+   v2.x = graph_x + graph_w; v2.y = graph_y + graph_h / 2;
+   //grAADrawLine(&v1, &v2); // Середина графика
+   grDrawLine(&v1, &v2); // Середина графика
+   
+   v1.x = graph_x; v1.y = graph_y;
+   v2.x = graph_x; v2.y = graph_y + graph_h;
+   //grAADrawLine(&v1, &v2); // Левая
+   grDrawLine(&v1, &v2); // Левая
+   
+   v1.x = graph_x + graph_w; v1.y = graph_y;
+   v2.x = graph_x + graph_w; v2.y = graph_y + graph_h;
+   //grAADrawLine(&v1, &v2); // Правая
+   grDrawLine(&v1, &v2); // Правая
+
+   v1.x = graph_x; v1.y = graph_y;
+   v2.x = graph_x + graph_w; v2.y = graph_y;
+   //grAADrawLine(&v1, &v2); // Верхняя
+   grDrawLine(&v1, &v2); // Верхняя
+   
+   v2.x = graph_x; v2.y = graph_y + graph_h;
+   //grAADrawLine(&v1, &v2); // Левая
+   grDrawLine(&v1, &v2); // Левая
+   
+   v1.x = graph_x + graph_w; v1.y = graph_y;
+   v2.x = graph_x + graph_w; v2.y = graph_y + graph_h;
+   //grAADrawLine(&v1, &v2); // Правая
+   grDrawLine(&v1, &v2); // Правая
+   
+   v1.x = graph_x; v1.y = graph_y + graph_h;
+   v2.x = graph_x + graph_w; v2.y = graph_y + graph_h;
+   //grAADrawLine(&v1, &v2); // Нижняя
+   grDrawLine(&v1, &v2); // Нижняя
+
+   // Рисуем линию 60 FPS (16.6 мс) — зелёная
+   // grConstantColorValue(0xFF00FF00); // Зелёный
+   // y = graph_y + graph_h - (int)(16.6f * scale_y);
+   // if (y < graph_y) y = graph_y;
+   // if (y > graph_y + graph_h) y = graph_y + graph_h;
+   // v1.x = graph_x; v1.y = y;
+   // v2.x = graph_x + graph_w; v2.y = y;
+   // grAADrawLine(&v1, &v2);
+
+   // Рисуем линию 30 FPS (33.3 мс) — красная
+   // grConstantColorValue(0xFFFF0000); // Красный
+   // y = graph_y + graph_h - (int)(33.3f * scale_y);
+   // if (y < graph_y) y = graph_y;
+   // if (y > graph_y + graph_h) y = graph_y + graph_h;
+   // v1.x = graph_x; v1.y = y;
+   // v2.x = graph_x + graph_w; v2.y = y;
+   // grAADrawLine(&v1, &v2);
+
+   // Рисуем сам график (жёлтый)
+   grConstantColorValue(deltaTimeColor); // Жёлтый
+   for (i = 0; i < FRAME_HISTORY_SIZE - 1; i++) {
+      int idx1 = (frame_history_index + i) % FRAME_HISTORY_SIZE;
+      int idx2 = (frame_history_index + i + 1) % FRAME_HISTORY_SIZE;
+      
+      v1.x = graph_x + i;
+      v1.y = graph_y + graph_h - (int)(frame_times[idx1] * scale_y);
+      v2.x = graph_x + i + 1;
+      v2.y = graph_y + graph_h - (int)(frame_times[idx2] * scale_y);
+
+      // Ограничиваем, чтобы не вылезало за пределы
+      if (v1.y < graph_y) v1.y = graph_y;
+      if (v1.y > graph_y + graph_h) v1.y = graph_y + graph_h;
+      if (v2.y < graph_y) v2.y = graph_y;
+      if (v2.y > graph_y + graph_h) v2.y = graph_y + graph_h;
+
+      //grAADrawLine(&v1, &v2);
+      grDrawLine(&v1, &v2);
+   }
+
+   grGlideSetState(&grState);
+}
 
 // small self-test unit for math, matrix, transformation functions
 void selftest_and_exit(void) {
@@ -405,6 +544,11 @@ int main()
       delta_time = (float)delta_ticks / frequency;   // seconds
       local_time += delta_time;
       
+      // Записываем время кадра в историю (в миллисекундах)
+      //frame_times[frame_history_index] = delta_time * 1000.0f;
+      frame_times[frame_history_index] = 1.0f/delta_time;
+      frame_history_index = (frame_history_index + 1) % FRAME_HISTORY_SIZE;
+
       // DIAG — СРАЗУ после local_time += delta_time
       // {
       //    static FILE* diag = NULL;
@@ -442,6 +586,8 @@ int main()
          }
       }
 
+      DrawFrameTimeGraph();
+
       // Text is drawn last
       // Draw FPS (white color = 0xFFFFFFFF)
       DrawTextF(&fpsFont, 8.0f, 8, COLOR_WHITE, "ANABIO.SIS BY SHIKOIST build %d", build);
@@ -468,6 +614,8 @@ int main()
 
       grSstIdle();
       grBufferSwap(1);
+      //grSstIdle();
+      //grBufferSwap(0);
       
       //delay(2);
 
