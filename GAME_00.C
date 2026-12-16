@@ -101,11 +101,11 @@ int game_00_start() {
    
    //test_sound_generator();
    //test_stereo();
-   mixer_play_sound_ex(-1, &synth, 1, 0);
+   //mixer_play_sound_ex(-1, &synth, 1, 0);
 
    //strncpy(testTexture.filename, "TEXTURES\\TEST.3DF", sizeof(testTexture.filename));
    testTexture.tmu = 0;
-   if (LoadTexture("TEXTURES\\TEST.3DF", &testTexture) != 0) {
+   if (LoadTextureFrom3DF("TEXTURES\\TEST.3DF", &testTexture) != 0) {
       printf("Error loading %s\n", testTexture.filename);
       return -1;
    }

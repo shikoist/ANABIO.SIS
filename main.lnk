@@ -3,6 +3,7 @@ name MAIN.EXE
 sys dos4g
 
 file LIGHT.OBJ
+file GAME_ART.OBJ
 file GAME_HUB.OBJ
 file GAME_00.OBJ
 file GAME_01.OBJ

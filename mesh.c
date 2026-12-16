@@ -1,7 +1,10 @@
 // mesh.c - loading vertex arrays from files
+// ---- Rendering budget of the engine ----
+#define MAX_FACES 2048                        // triangles
+#define MAX_VERTICES (MAX_FACES * 3)          // expanded vertices, derived
 
-#define MAX_VERTICES 256
-#define MAX_FACES 256   // triples of indices, i.e. triangles * 3
+//#define MAX_VERTICES 256
+//#define MAX_FACES 256   // triples of indices, i.e. triangles * 3
 
 #define MAX_CLIP_VERTICES 16 * 3     // for clipping
 #define MAX_OUTPUT_TRIANGLES 8 * 3
@@ -25,8 +28,12 @@ static GrVertex screen[3]; // Buffer for only one triangle
 int triangles_drawn;
 
 int nan_count = 0;
-int skip_area_count = 0;
 int skip_oow_count = 0;
+int skip_degenerated_count = 0; // вырожденные треугольники
+int skip_area_count = 0;      // вырожденная экранная площадь
+int skip_skinny_count = 0;    // слишком тощий
+int skip_bounds_count = 0;    // огромные координаты вершин
+int skip_uv_count = 0;        // огромные UV
 
 static GrVertex clipped[24];   // buffer for clipping in DrawMesh
 static GrVertex buf_a[8];      // buffers for ClipTriangleByFrustum
@@ -756,6 +763,389 @@ Mesh* LoadMeshFromOBJ(const char* filename) {
     return mesh;
 }
 
+// ================= MD2 (Quake II), frame 0 =================
+
+#define MD2_MAGIC       844121161   // 'IDP2'
+#define MD2_VERSION     8
+
+#define MD2_MAX_VERTICES    2048
+#define MD2_MAX_ST          4096
+#define MD2_MAX_TRIANGLES   MAX_FACES
+#define MD2_MAX_FRAMES      512
+
+#define MD2_SCALE 3.0f   // Quake units -> engine units (56 units ≈ 2 m)
+#define MD2_TARGET_SIZE 2.0f    // Largest model dimension after normalization
+
+
+#pragma pack(1);
+typedef struct {
+    int ident;              // 'IDP2'
+    int version;            // 8
+    int skinwidth;
+    int skinheight;
+    int framesize;
+    int num_skins;
+    int num_vertices;
+    int num_st;
+    int num_tris;
+    int num_glcmds;
+    int num_frames;
+    int offset_skins;
+    int offset_st;
+    int offset_tris;
+    int offset_frames;
+    int offset_glcmds;
+    int offset_end;
+} Md2Header;
+
+typedef struct {
+    short s;
+    short t;
+} Md2TexCoord;
+
+typedef struct {
+    short vertex[3];
+    short st[3];
+} Md2Triangle;
+
+// Начало кадра: scale + translate + имя, потом пачка упакованных вершин
+typedef struct {
+    float scale[3];
+    float translate[3];
+    char  name[16];
+} Md2FrameHeader;
+
+typedef struct {
+    unsigned char v[3];
+    unsigned char normalIndex;
+} Md2PackedVertex;
+#pragma pack();
+
+static void md2_unpack_frame(const Mesh* mesh, int frame, float* out)
+{
+    const unsigned char* p = mesh->md2_frames + frame * mesh->md2_framesize;
+    const float* scale = (const float*)p;
+    const float* translate = (const float*)(p + 12);
+    const unsigned char* verts = p + sizeof(Md2FrameHeader);
+    int i;
+
+    for (i = 0; i < mesh->md2_base_vertices; i++) {
+        out[i * 3 + 0] = verts[i * 4 + 0] * scale[0] + translate[0];
+        out[i * 3 + 1] = verts[i * 4 + 1] * scale[1] + translate[1];
+        out[i * 3 + 2] = verts[i * 4 + 2] * scale[2] + translate[2];
+    }
+}
+
+void SetMeshFrame(Mesh* mesh, int frame_a, int frame_b, float t)
+{
+    static float pos_a[MD2_MAX_VERTICES * 3];
+    static float pos_b[MD2_MAX_VERTICES * 3];
+    int i, k;
+
+    if (!mesh || !mesh->md2_frames) return;
+
+    if (frame_a < 0) frame_a = 0;
+    if (frame_a >= mesh->md2_num_frames) frame_a = mesh->md2_num_frames - 1;
+    if (frame_b < 0) frame_b = 0;
+    if (frame_b >= mesh->md2_num_frames) frame_b = mesh->md2_num_frames - 1;
+    if (t < 0.0f) t = 0.0f;
+    if (t > 1.0f) t = 1.0f;
+
+    md2_unpack_frame(mesh, frame_a, pos_a);
+    if (frame_b == frame_a)
+        memcpy(pos_b, pos_a, mesh->md2_base_vertices * 3 * sizeof(float));
+    else
+        md2_unpack_frame(mesh, frame_b, pos_b);
+
+    for (i = 0; i < mesh->num_faces; i++) {
+        float px[3], py[3], pz[3];
+        float e1x, e1y, e1z, e2x, e2y, e2z;
+        float nx, ny, nz, len;
+
+        for (k = 0; k < 3; k++) {
+            int vi = mesh->md2_tri_verts[i * 3 + k];
+            GrVertex* nv = &mesh->grVertices[i * 3 + k];
+            float ax, ay, az, bx, by, bz;
+            float wx, wy, wz;
+
+            if (vi < 0 || vi >= mesh->md2_base_vertices) vi = 0;
+
+            ax = pos_a[vi * 3 + 0]; ay = pos_a[vi * 3 + 1]; az = pos_a[vi * 3 + 2];
+            bx = pos_b[vi * 3 + 0]; by = pos_b[vi * 3 + 1]; bz = pos_b[vi * 3 + 2];
+
+            wx = (ax + (bx - ax) * t - mesh->md2_norm[0]) * mesh->md2_norm[3];
+            wy = (ay + (by - ay) * t - mesh->md2_norm[1]) * mesh->md2_norm[3];
+            wz = (az + (bz - az) * t - mesh->md2_norm[2]) * mesh->md2_norm[3];
+
+            /* Оси Quake -> оси движка */
+            px[k] = wx;
+            py[k] = wy;
+            pz[k] = wz;
+
+            nv->x = wx;
+            nv->y = wz;
+            nv->z = -wy;
+        }
+
+        /* Плоская нормаль по треугольнику (в осях движка) */
+        e1x = px[1] - px[0];
+        e1y = pz[1] - pz[0];
+        e1z = -(py[1] - py[0]);
+        e2x = px[2] - px[0];
+        e2y = pz[2] - pz[0];
+        e2z = -(py[2] - py[0]);
+
+        nx = e1y * e2z - e1z * e2y;
+        ny = e1z * e2x - e1x * e2z;
+        nz = e1x * e2y - e1y * e2x;
+
+        len = (float)sqrt(nx * nx + ny * ny + nz * nz);
+        if (len > 1e-6f) {
+            nx /= len; ny /= len; nz /= len;
+        } else {
+            nx = 0.0f; ny = 1.0f; nz = 0.0f;
+        }
+
+        mesh->normals[i * 3 + 0] = nx;
+        mesh->normals[i * 3 + 1] = ny;
+        mesh->normals[i * 3 + 2] = nz;
+
+        for (k = 0; k < 3; k++) {
+            mesh->vertex_normals[(i * 3 + k) * 3 + 0] = nx;
+            mesh->vertex_normals[(i * 3 + k) * 3 + 1] = ny;
+            mesh->vertex_normals[(i * 3 + k) * 3 + 2] = nz;
+        }
+    }
+}
+
+int MeshGetNumFrames(Mesh* mesh)
+{
+    if (!mesh) return 0;
+    return mesh->md2_num_frames;
+}
+
+Mesh* LoadMeshFromMD2(const char* filename)
+{
+    FILE* f;
+    Md2Header header;
+    Mesh* mesh;
+
+    Md2Triangle* tris = NULL;
+    Md2TexCoord* sts = NULL;
+
+    float scale[3], translate[3];
+    float minx, miny, minz, maxx, maxy, maxz, extent;
+    int i, k, j;
+
+    printf("[FILE] Loading %s ...\n", filename);
+
+    f = fopen(filename, "rb");
+    if (!f) {
+        printf("ERROR: Cannot open file %s\n", filename);
+        return NULL;
+    }
+
+    if (fread(&header, sizeof(header), 1, f) != 1) {
+        printf("ERROR: %s: cannot read MD2 header\n", filename);
+        fclose(f);
+        return NULL;
+    }
+
+    if (header.ident != MD2_MAGIC || header.version != MD2_VERSION) {
+        printf("ERROR: %s is not MD2 (ident=%d, version=%d)\n",
+            filename, header.ident, header.version);
+        fclose(f);
+        return NULL;
+    }
+
+    if (header.num_vertices <= 0 || header.num_vertices > MD2_MAX_VERTICES ||
+        header.num_tris <= 0 || header.num_tris > MD2_MAX_TRIANGLES ||
+        header.num_st <= 0 || header.num_st > MD2_MAX_ST ||
+        header.num_frames <= 0 || header.num_frames > MD2_MAX_FRAMES) {
+        printf("ERROR: %s: insane MD2 header counts\n", filename);
+        fclose(f);
+        return NULL;
+    }
+
+    if (header.framesize <
+        (int)(sizeof(Md2FrameHeader) + header.num_vertices * sizeof(Md2PackedVertex))) {
+        printf("ERROR: %s: framesize %d too small for %d vertices\n",
+            filename, header.framesize, header.num_vertices);
+        fclose(f);
+        return NULL;
+    }
+
+    printf("[FILE] MD2 %s: %d vertices, %d triangles, %d st coords, %d frames, skin %dx%d\n",
+        filename, header.num_vertices, header.num_tris,
+        header.num_st, header.num_frames, header.skinwidth, header.skinheight);
+
+    mesh = (Mesh*)malloc(sizeof(Mesh));
+    if (!mesh) {
+        printf("ERROR: Failed to allocate Mesh structure\n");
+        fclose(f);
+        return NULL;
+    }
+    memset(mesh, 0, sizeof(Mesh));
+
+    tris = (Md2Triangle*)malloc(header.num_tris * sizeof(Md2Triangle));
+    sts = (Md2TexCoord*)malloc(header.num_st * sizeof(Md2TexCoord));
+
+    /* Все кадры сразу — один кусок на 12 * 1424 байт для коня */
+    mesh->md2_num_frames = header.num_frames;
+    mesh->md2_framesize = header.framesize;
+    mesh->md2_base_vertices = header.num_vertices;
+    mesh->md2_frames = (unsigned char*)malloc(header.framesize * header.num_frames);
+
+    if (!tris || !sts || !mesh->md2_frames) {
+        printf("ERROR: Out of memory loading %s\n", filename);
+        free(tris); free(sts);
+        UnloadMesh(mesh);
+        fclose(f);
+        return NULL;
+    }
+
+    fseek(f, header.offset_st, SEEK_SET);
+    if (fread(sts, sizeof(Md2TexCoord), header.num_st, f) != (size_t)header.num_st) {
+        printf("ERROR: %s: cannot read ST table\n", filename);
+        free(tris); free(sts);
+        UnloadMesh(mesh);
+        fclose(f);
+        return NULL;
+    }
+
+    fseek(f, header.offset_tris, SEEK_SET);
+    if (fread(tris, sizeof(Md2Triangle), header.num_tris, f) != (size_t)header.num_tris) {
+        printf("ERROR: %s: cannot read triangles\n", filename);
+        free(tris); free(sts);
+        UnloadMesh(mesh);
+        fclose(f);
+        return NULL;
+    }
+
+    fseek(f, header.offset_frames, SEEK_SET);
+    if (fread(mesh->md2_frames, header.framesize, header.num_frames, f)
+        != (size_t)header.num_frames) {
+        printf("ERROR: %s: cannot read %d frames\n", filename, header.num_frames);
+        free(tris); free(sts);
+        UnloadMesh(mesh);
+        fclose(f);
+        return NULL;
+    }
+
+    /* Раскрытые буферы — 3 вершины на треугольник */
+    mesh->grVertices = malloc(header.num_tris * 3 * sizeof(GrVertex));
+    mesh->indices_vertices = malloc(header.num_tris * 3 * sizeof(int));
+    mesh->indices_texture_coordinates = malloc(header.num_tris * 3 * sizeof(int));
+    mesh->indices_normals = malloc(header.num_tris * sizeof(int));
+    mesh->texture_coordinates = malloc(header.num_tris * 3 * 2 * sizeof(float));
+    mesh->normals = malloc(header.num_tris * 3 * sizeof(float));
+    mesh->vertex_normals = malloc(header.num_tris * 3 * 3 * sizeof(float));
+    mesh->md2_tri_verts = (short*)malloc(header.num_tris * 3 * sizeof(short));
+
+    if (!mesh->grVertices || !mesh->indices_vertices ||
+        !mesh->indices_texture_coordinates || !mesh->indices_normals ||
+        !mesh->texture_coordinates || !mesh->normals || !mesh->vertex_normals ||
+        !mesh->md2_tri_verts) {
+        printf("ERROR: Out of memory for MD2 mesh buffers\n");
+        free(tris); free(sts);
+        UnloadMesh(mesh);
+        fclose(f);
+        return NULL;
+    }
+
+    /* Таблица треугольников остаётся в Mesh для анимации */
+    for (i = 0; i < header.num_tris; i++)
+        for (k = 0; k < 3; k++)
+            mesh->md2_tri_verts[i * 3 + k] = tris[i].vertex[k];
+
+    /* Цвета и UV — один раз, анимация их не трогает */
+    for (i = 0; i < header.num_tris; i++) {
+        for (k = 0; k < 3; k++) {
+            int si = tris[i].st[k];
+            GrVertex* nv = &mesh->grVertices[i * 3 + k];
+
+            if (si < 0 || si >= header.num_st) si = 0;
+
+            memset(nv, 0, sizeof(GrVertex));
+
+            nv->r = 255.0f;
+            nv->g = 255.0f;
+            nv->b = 255.0f;
+            nv->a = 255.0f;
+            nv->oow = 1.0f;
+            nv->ooz = 1.0f;
+
+            nv->tmuvtx[0].sow = (float)sts[si].s / (float)header.skinwidth;
+            nv->tmuvtx[0].tow = 1.0f - (float)sts[si].t / (float)header.skinheight;
+            nv->tmuvtx[0].oow = 1.0f;
+
+            mesh->texture_coordinates[(i * 3 + k) * 2 + 0] = nv->tmuvtx[0].sow;
+            mesh->texture_coordinates[(i * 3 + k) * 2 + 1] = nv->tmuvtx[0].tow;
+
+            mesh->indices_vertices[i * 3 + k] = i * 3 + k;
+            mesh->indices_texture_coordinates[i * 3 + k] = i * 3 + k;
+        }
+        mesh->indices_normals[i] = i;
+    }
+
+    /* Центрирование по bbox кадра 0 (общее для всех кадров) */
+    {
+        float pos[MD2_MAX_VERTICES * 3];
+        Mesh tmp;
+        memcpy(&tmp, mesh, sizeof(Mesh));   /* md2_* уже заполнены */
+
+        md2_unpack_frame(&tmp, 0, pos);
+
+        minx = miny = minz = 1e30f;
+        maxx = maxy = maxz = -1e30f;
+        for (j = 0; j < header.num_vertices; j++) {
+            if (pos[j * 3 + 0] < minx) minx = pos[j * 3 + 0];
+            if (pos[j * 3 + 1] < miny) miny = pos[j * 3 + 1];
+            if (pos[j * 3 + 2] < minz) minz = pos[j * 3 + 2];
+            if (pos[j * 3 + 0] > maxx) maxx = pos[j * 3 + 0];
+            if (pos[j * 3 + 1] > maxy) maxy = pos[j * 3 + 1];
+            if (pos[j * 3 + 2] > maxz) maxz = pos[j * 3 + 2];
+        }
+
+        scale[0] = (minx + maxx) * 0.5f;
+        scale[1] = (miny + maxy) * 0.5f;
+        scale[2] = (minz + maxz) * 0.5f;
+
+        extent = maxx - minx;
+        if (maxy - miny > extent) extent = maxy - miny;
+        if (maxz - minz > extent) extent = maxz - minz;
+        if (extent < 1e-6f) extent = 1.0f;
+
+        mesh->md2_norm[0] = scale[0];
+        mesh->md2_norm[1] = scale[1];
+        mesh->md2_norm[2] = scale[2];
+        mesh->md2_norm[3] = MD2_SCALE / extent;   /* авто-подгонка в куб 2x2x2 */
+
+        printf("[FILE] MD2 %s: bbox %.1f x %.1f x %.1f units, normalized by %.4f\n",
+            filename, maxx - minx, maxy - miny, maxz - minz, mesh->md2_norm[3]);
+    }
+
+    free(tris);
+    free(sts);
+    fclose(f);
+
+    mesh->num_vertices = header.num_tris * 3;
+    mesh->num_faces = header.num_tris;
+    mesh->num_texture_coordinates = header.num_tris * 3;
+    mesh->num_normals = header.num_tris;
+
+    /* Кадр 0 — сразу в буферы */
+    SetMeshFrame(mesh, 0, 0, 0.0f);
+
+    printf("[FILE] Model %s is loaded: %d vertices, %d faces, %d frames (MD2)\n",
+        filename, mesh->num_vertices, mesh->num_faces, mesh->md2_num_frames);
+
+    return mesh;
+}
+
+
+
+
 void UnloadMesh(Mesh* mesh)
 {
     if (mesh->grVertices)
@@ -828,6 +1218,7 @@ void DrawMesh(Mesh* mesh, Texture* texture, float pos_x, float pos_y, float pos_
                 GR_COMBINE_OTHER_TEXTURE,
                 FXFALSE);
         } else if (lighting_mode == LIGHTING_NONE) {
+            grConstantColorValue(0xFFFFFFFF);
             grColorCombine(
                 GR_COMBINE_FUNCTION_SCALE_OTHER, GR_COMBINE_FACTOR_LOCAL,
                 GR_COMBINE_LOCAL_CONSTANT, /* only the color of the texture pixel */
@@ -1113,16 +1504,16 @@ void DrawMesh(Mesh* mesh, Texture* texture, float pos_x, float pos_y, float pos_
             dy3 = screen[2].y - screen[1].y;
 
             // Если любая сторона слишком длинная (Voodoo зависает на клиппинге огромных треугольников)
-            if (fabs(dx1) > 10000.0f || fabs(dy1) > 10000.0f ||
-                fabs(dx2) > 10000.0f || fabs(dy2) > 10000.0f ||
-                fabs(dx3) > 10000.0f || fabs(dy3) > 10000.0f) {
-                skip_area_count++; // или заведите отдельный счетчик skip_long_count
-                ok = 0;
-            }
+            // if (fabs(dx1) > 10000.0f || fabs(dy1) > 10000.0f ||
+            //     fabs(dx2) > 10000.0f || fabs(dy2) > 10000.0f ||
+            //     fabs(dx3) > 10000.0f || fabs(dy3) > 10000.0f) {
+            //     skip_area_count++; // или заведите отдельный счетчик skip_long_count
+            //     ok = 0;
+            // }
 
             area = (screen[1].x - screen[0].x) * (screen[2].y - screen[0].y)
                     - (screen[2].x - screen[0].x) * (screen[1].y - screen[0].y);
-            if (fabs(area) < 5.0f) {
+            if (fabs(area) < 0.0001f) {
                 ok = 0;   // вырожденный — пропускаем
                 skip_area_count++;
             }
@@ -1134,7 +1525,8 @@ void DrawMesh(Mesh* mesh, Texture* texture, float pos_x, float pos_y, float pos_
                 screen[0].y < -10000.0f || screen[0].y > 10000.0f ||
                 screen[1].y < -10000.0f || screen[1].y > 10000.0f ||
                 screen[2].y < -10000.0f || screen[2].y > 10000.0f) {
-                skip_area_count++;
+                //skip_area_count++;
+                skip_bounds_count++;
                 ok = 0;
             }
 
@@ -1145,7 +1537,7 @@ void DrawMesh(Mesh* mesh, Texture* texture, float pos_x, float pos_y, float pos_
                 screen[0].tmuvtx[0].tow < -10000.0f || screen[0].tmuvtx[0].tow > 10000.0f ||
                 screen[1].tmuvtx[0].tow < -10000.0f || screen[1].tmuvtx[0].tow > 10000.0f ||
                 screen[2].tmuvtx[0].tow < -10000.0f || screen[2].tmuvtx[0].tow > 10000.0f) {
-                skip_area_count++;
+                skip_uv_count++;
                 ok = 0;
             }
 
@@ -1161,8 +1553,9 @@ void DrawMesh(Mesh* mesh, Texture* texture, float pos_x, float pos_y, float pos_
                 float ny = e1z * e2x - e1x * e2z;
                 float nz = e1x * e2y - e1y * e2x;
                 float len_sq = nx*nx + ny*ny + nz*nz;
-                if (len_sq < 0.01f) {   // 3D-площадь слишком мала
-                    skip_area_count++;
+                if (len_sq < 1e-8f) {   // 3D-площадь слишком мала
+                    
+                    skip_degenerated_count++;
                     continue;
                 }
             }
@@ -1178,7 +1571,8 @@ void DrawMesh(Mesh* mesh, Texture* texture, float pos_x, float pos_y, float pos_
                 float max_len = len1 > len2 ? (len1 > len3 ? len1 : len3) : (len2 > len3 ? len2 : len3);
                 float min_len = len1 < len2 ? (len1 < len3 ? len1 : len3) : (len2 < len3 ? len2 : len3);
                 if (max_len > min_len * 10000.0f) { // треугольник слишком "тощий"
-                    skip_area_count++;
+                    
+                    skip_skinny_count++;
                     continue;
                 }
             }

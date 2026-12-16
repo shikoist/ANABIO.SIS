@@ -51,23 +51,23 @@ int game_hub_start() {
 
    //mixer_play_sound_ex(-1, &synth, 1, 0);
 
-   if (LoadTexture("MODELS\\CUBEAXIS.3DF", &cubeTexture) != 0) {
+   if (LoadTextureFrom3DF("MODELS\\CUBEAXIS.3DF", &cubeTexture) != 0) {
       printf("Error loading %s\n", cubeTexture.filename);
       return -1;
    }
-   if (LoadTexture("MODELS\\ANB_TABL.3DF", &tableTexture) != 0) {
+   if (LoadTextureFrom3DF("MODELS\\ANB_TABL.3DF", &tableTexture) != 0) {
       printf("Error loading %s\n", tableTexture.filename);
       return -1;
    }
-   if (LoadTexture("MODELS\\ANB_FLR.3DF", &floorTexture) != 0) {
+   if (LoadTextureFrom3DF("MODELS\\ANB_FLR.3DF", &floorTexture) != 0) {
       printf("Error loading %s\n", floorTexture.filename);
       return -1;
    }
-   if (LoadTexture("MODELS\\ANB_WALL.3DF", &wallTexture) != 0) {
+   if (LoadTextureFrom3DF("MODELS\\ANB_WALL.3DF", &wallTexture) != 0) {
       printf("Error loading %s\n", wallTexture.filename);
       return -1;
    }
-   if (LoadTexture("MODELS\\ANB_CEIL.3DF", &ceilTexture) != 0) {
+   if (LoadTextureFrom3DF("MODELS\\ANB_CEIL.3DF", &ceilTexture) != 0) {
       printf("Error loading %s\n", ceilTexture.filename);
       return -1;
    }
@@ -138,20 +138,6 @@ int game_hub_update() {
 
    if (key_states[KEY_ESCAPE]) return -2; // ESC
    
-   // To be pressed only once for F6
-   if (key_states[KEY_F6] == 1 && key_states_prev[KEY_F6] == 0) {
-      if (camera.wireframe_mode == 0) {
-         camera.wireframe_mode = 1;
-      }
-      else {
-         camera.wireframe_mode = 0;
-      }
-      key_states_prev[KEY_F6] = 1;
-   }
-   if (key_states[KEY_F6] == 0) {
-      key_states_prev[KEY_F6] = 0;
-   }
-
    // Load game 01
    if (key_states[KEY_1] == 1 && key_states_prev[KEY_1] == 0) {
       
@@ -177,17 +163,6 @@ int game_hub_update() {
    }
    if (key_states[KEY_3] == 0) {
       key_states_prev[KEY_3] = 0;
-   }
-
-   if (key_states[KEY_F7] == 1 && key_states_prev[KEY_F7] == 0) {
-      
-      lighting_mode = (lighting_mode + 1) % 3;
-      printf("[LIGHT] mode = %d\n", lighting_mode);
-
-      key_states_prev[KEY_F7] = 1;
-   }
-   if (key_states[KEY_F7] == 0) {
-      key_states_prev[KEY_F7] = 0;
    }
 
 //   RotateCameraAroundPos(0, 2.5f, 0, 6.0f, local_time * 20);

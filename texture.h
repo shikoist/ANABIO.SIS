@@ -13,6 +13,7 @@ typedef struct {
     FxU32          height;
 } Texture;
 
-int LoadTexture(const char *filename, Texture *texture);
+int LoadTextureFrom3DF( const char *filename, Texture *texture);
+int LoadTextureFromPCX(     const char *filename, Texture *texture);
 
 #endif

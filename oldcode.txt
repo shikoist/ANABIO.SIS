@@ -206,3 +206,333 @@
             mesh->grVertices[index_v3].tmuvtx[0].oow = 1.0f;
         }
     }
+
+
+
+
+
+
+
+
+
+
+
+
+    Mesh* LoadMeshFromMD2Old(const char* filename)
+{
+    FILE* f;
+    Md2Header header;
+    Mesh* mesh;
+
+    Md2Triangle* tris = NULL;
+    Md2TexCoord* sts = NULL;
+    unsigned char* frame_data = NULL;
+    Md2FrameHeader* frame_header;
+    Md2PackedVertex* frame_verts;
+
+    float scale[3], translate[3];
+    float norm_cx, norm_cy, norm_cz, norm_f;
+    int i, k;
+
+    printf("[FILE] Loading %s ...\n", filename);
+
+    f = fopen(filename, "rb");
+    if (!f) {
+        printf("ERROR: Cannot open file %s\n", filename);
+        return NULL;
+    }
+
+    if (fread(&header, sizeof(header), 1, f) != 1) {
+        printf("ERROR: %s: cannot read MD2 header\n", filename);
+        fclose(f);
+        return NULL;
+    }
+
+    if (header.ident != MD2_MAGIC || header.version != MD2_VERSION) {
+        printf("ERROR: %s is not MD2 (ident=%d, version=%d)\n",
+            filename, header.ident, header.version);
+        fclose(f);
+        return NULL;
+    }
+
+    if (header.num_vertices <= 0 || header.num_vertices > MD2_MAX_VERTICES ||
+        header.num_tris <= 0 || header.num_tris > MD2_MAX_TRIANGLES ||
+        header.num_st <= 0 || header.num_st > MD2_MAX_ST ||
+        header.num_frames <= 0 || header.num_frames > MD2_MAX_FRAMES ||
+        header.skinwidth <= 0 || header.skinheight <= 0) {
+                printf("[FILE] MD2 %s header:\n", filename);
+    printf("  ident=%d version=%d skin=%dx%d framesize=%d\n",
+        header.ident, header.version,
+        header.skinwidth, header.skinheight, header.framesize);
+    printf("  num_skins=%d num_vertices=%d num_st=%d num_tris=%d num_frames=%d\n",
+        header.num_skins, header.num_vertices, header.num_st,
+        header.num_tris, header.num_frames);
+    printf("  offsets: st=%d tris=%d frames=%d end=%d (file size check: end vs real)\n",
+        header.offset_st, header.offset_tris, header.offset_frames, header.offset_end);
+
+        printf("ERROR: %s: insane MD2 header counts\n", filename);
+        fclose(f);
+        return NULL;
+    }
+
+    // framesize обязан вместить заголовок кадра и все вершины
+    if (header.framesize <
+        (int)(sizeof(Md2FrameHeader) + header.num_vertices * sizeof(Md2PackedVertex))) {
+        printf("ERROR: %s: framesize %d too small for %d vertices\n",
+            filename, header.framesize, header.num_vertices);
+        fclose(f);
+        return NULL;
+    }
+
+    printf("[FILE] MD2 %s: %d vertices, %d triangles, %d st coords, %d frames, skin %dx%d\n",
+        filename, header.num_vertices, header.num_tris,
+        header.num_st, header.num_frames, header.skinwidth, header.skinheight);
+
+    mesh = (Mesh*)malloc(sizeof(Mesh));
+    if (!mesh) {
+        printf("ERROR: Failed to allocate Mesh structure\n");
+        fclose(f);
+        return NULL;
+    }
+    memset(mesh, 0, sizeof(Mesh));
+
+    tris = (Md2Triangle*)malloc(header.num_tris * sizeof(Md2Triangle));
+    sts = (Md2TexCoord*)malloc(header.num_st * sizeof(Md2TexCoord));
+    frame_data = (unsigned char*)malloc(header.framesize);
+
+    if (!tris || !sts || !frame_data) {
+        printf("ERROR: Out of memory loading %s\n", filename);
+        free(tris); free(sts); free(frame_data);
+        free(mesh);
+        fclose(f);
+        return NULL;
+    }
+
+    // Таблица UV
+    fseek(f, header.offset_st, SEEK_SET);
+    if (fread(sts, sizeof(Md2TexCoord), header.num_st, f) != (size_t)header.num_st) {
+        printf("ERROR: %s: cannot read ST table\n", filename);
+        free(tris); free(sts); free(frame_data);
+        free(mesh);
+        fclose(f);
+        return NULL;
+    }
+
+    // Таблица треугольников
+    fseek(f, header.offset_tris, SEEK_SET);
+    if (fread(tris, sizeof(Md2Triangle), header.num_tris, f) != (size_t)header.num_tris) {
+        printf("ERROR: %s: cannot read triangles\n", filename);
+        free(tris); free(sts); free(frame_data);
+        free(mesh);
+        fclose(f);
+        return NULL;
+    }
+
+    // Кадр 0 целиком (в нём scale/translate и вершины)
+    fseek(f, header.offset_frames, SEEK_SET);
+    if (fread(frame_data, 1, header.framesize, f) != (size_t)header.framesize) {
+        printf("ERROR: %s: cannot read frame 0\n", filename);
+        free(tris); free(sts); free(frame_data);
+        free(mesh);
+        fclose(f);
+        return NULL;
+    }
+
+    // Раскрытие буферов — как в LoadMeshFromOBJ: 3 вершины на треугольник
+    mesh->grVertices = malloc(header.num_tris * 3 * sizeof(GrVertex));
+    mesh->indices_vertices = malloc(header.num_tris * 3 * sizeof(int));
+    mesh->indices_texture_coordinates = malloc(header.num_tris * 3 * sizeof(int));
+    mesh->indices_normals = malloc(header.num_tris * sizeof(int));
+    mesh->texture_coordinates = malloc(header.num_tris * 3 * 2 * sizeof(float));
+    mesh->normals = malloc(header.num_tris * 3 * sizeof(float));
+    mesh->vertex_normals = malloc(header.num_tris * 3 * 3 * sizeof(float));
+
+    if (!mesh->grVertices || !mesh->indices_vertices ||
+        !mesh->indices_texture_coordinates || !mesh->indices_normals ||
+        !mesh->texture_coordinates || !mesh->normals || !mesh->vertex_normals) {
+        printf("ERROR: Out of memory for MD2 mesh buffers\n");
+        UnloadMesh(mesh);
+        free(tris); free(sts); free(frame_data);
+        fclose(f);
+        return NULL;
+    }
+
+    frame_header = (Md2FrameHeader*)frame_data;
+    frame_verts = (Md2PackedVertex*)(frame_data + sizeof(Md2FrameHeader));
+
+    // scale и translate лежат в НАЧАЛЕ кадра, читаем один раз
+    scale[0] = frame_header->scale[0];
+    scale[1] = frame_header->scale[1];
+    scale[2] = frame_header->scale[2];
+    translate[0] = frame_header->translate[0];
+    translate[1] = frame_header->translate[1];
+    translate[2] = frame_header->translate[2];
+
+    // Авто-нормализация: считаем bounding box кадра в юнитах Quake
+    {
+        float minx = 1e30f, miny = 1e30f, minz = 1e30f;
+        float maxx = -1e30f, maxy = -1e30f, maxz = -1e30f;
+        float cx, cy, cz, extent, normalize_factor;
+        
+        int j;
+
+        for (j = 0; j < header.num_vertices; j++) {
+            float wx = frame_verts[j].v[0] * scale[0] + translate[0];
+            float wy = frame_verts[j].v[1] * scale[1] + translate[1];
+            float wz = frame_verts[j].v[2] * scale[2] + translate[2];
+
+            if (wx < minx) minx = wx;
+            if (wy < miny) miny = wy;
+            if (wz < minz) minz = wz;
+            if (wx > maxx) maxx = wx;
+            if (wy > maxy) maxy = wy;
+            if (wz > maxz) maxz = wz;
+        }
+
+        cx = (minx + maxx) * 0.5f;
+        cy = (miny + maxy) * 0.5f;
+        cz = (minz + maxz) * 0.5f;
+
+        extent = maxx - minx;
+        if (maxy - miny > extent) extent = maxy - miny;
+        if (maxz - minz > extent) extent = maxz - minz;
+
+        if (extent < 1e-6f) extent = 1.0f;
+        normalize_factor = MD2_TARGET_SIZE / extent;
+
+        printf("[FILE] MD2 %s: bbox %.1f x %.1f x %.1f, normalized by %.4f\n",
+            filename, maxx - minx, maxy - miny, maxz - minz, normalize_factor);
+
+        // Сохраняем для цикла раскрытия
+        norm_cx = cx; norm_cy = cy; norm_cz = cz;
+        norm_f = normalize_factor;
+    }
+
+    for (i = 0; i < header.num_tris; i++) {
+        float px[3], py[3], pz[3];
+        float e1x, e1y, e1z, e2x, e2y, e2z;
+        float nx, ny, nz, len;
+
+        for (k = 0; k < 3; k++) {
+            int vi = tris[i].vertex[k];
+            int si = tris[i].st[k];
+            GrVertex* nv = &mesh->grVertices[i * 3 + k];
+
+            // Страховка от битых индексов
+            if (vi < 0 || vi >= header.num_vertices) vi = 0;
+            if (si < 0 || si >= header.num_st) si = 0;
+
+            // Распаковка: world = packed * scale + translate (юниты Quake)
+            // px[k] = frame_verts[vi].v[0] * scale[0] + translate[0];
+            // py[k] = frame_verts[vi].v[1] * scale[1] + translate[1];
+            // pz[k] = frame_verts[vi].v[2] * scale[2] + translate[2];
+            px[k] = (frame_verts[vi].v[0] * scale[0] + translate[0] - norm_cx) * norm_f;
+            py[k] = (frame_verts[vi].v[1] * scale[1] + translate[1] - norm_cy) * norm_f;
+            pz[k] = (frame_verts[vi].v[2] * scale[2] + translate[2] - norm_cz) * norm_f;
+
+
+            memset(nv, 0, sizeof(GrVertex));
+
+            // Оси Quake (x вперёд, y влево, z вверх) -> оси движка (y вверх)
+            nv->x = px[k];
+            nv->y = pz[k];
+            nv->z = -py[k];
+
+            nv->r = 255.0f;
+            nv->g = 255.0f;
+            nv->b = 255.0f;
+            nv->a = 255.0f;
+            nv->oow = 1.0f;
+            nv->ooz = 1.0f;
+
+            // UV: в MD2 t отсчитывается от ВЕРХА скина, нам нужен низ (как в OBJ)
+            mesh->texture_coordinates[(i * 3 + k) * 2 + 0] =
+                (float)sts[si].s / (float)header.skinwidth;
+            mesh->texture_coordinates[(i * 3 + k) * 2 + 1] =
+                1.0f - (float)sts[si].t / (float)header.skinheight;
+
+            // UV — сразу в вершину, как это делает OBJ-лоадер:
+            // DrawMesh читает tmuvtx[0].sow/tow, а не массив texture_coordinates
+            nv->tmuvtx[0].sow = (float)sts[si].s / (float)header.skinwidth;
+            nv->tmuvtx[0].tow = 1.0f - (float)sts[si].t / (float)header.skinheight;
+            nv->tmuvtx[0].oow = 1.0f;
+
+            mesh->indices_vertices[i * 3 + k] = i * 3 + k;
+            mesh->indices_texture_coordinates[i * 3 + k] = i * 3 + k;
+        }
+
+        // Плоская нормаль по треугольнику (уже в осях движка)
+        e1x = px[1] - px[0];
+        e1y = pz[1] - pz[0];
+        e1z = -(py[1] - py[0]);
+        e2x = px[2] - px[0];
+        e2y = pz[2] - pz[0];
+        e2z = -(py[2] - py[0]);
+
+        nx = e1y * e2z - e1z * e2y;
+        ny = e1z * e2x - e1x * e2z;
+        nz = e1x * e2y - e1y * e2x;
+
+        len = (float)sqrt(nx * nx + ny * ny + nz * nz);
+        if (len > 1e-6f) {
+            nx /= len; ny /= len; nz /= len;
+        } else {
+            nx = 0.0f; ny = 1.0f; nz = 0.0f;
+        }
+
+        // nx = -nx;
+        // ny = -ny;
+        // nz = -nz;
+
+        mesh->normals[i * 3 + 0] = nx;
+        mesh->normals[i * 3 + 1] = ny;
+        mesh->normals[i * 3 + 2] = nz;
+
+        for (k = 0; k < 3; k++) {
+            mesh->vertex_normals[(i * 3 + k) * 3 + 0] = nx;
+            mesh->vertex_normals[(i * 3 + k) * 3 + 1] = ny;
+            mesh->vertex_normals[(i * 3 + k) * 3 + 2] = nz;
+        }
+
+        mesh->indices_normals[i] = i;
+    }
+
+    free(tris);
+    free(sts);
+    free(frame_data);
+    fclose(f);
+
+    mesh->num_vertices = header.num_tris * 3;
+    mesh->num_faces = header.num_tris;
+    mesh->num_texture_coordinates = header.num_tris * 3;
+    mesh->num_normals = header.num_tris;
+
+    // Тот же лимит, что и у OBJ-лоадера
+    if (mesh->num_vertices > MAX_VERTICES) {
+        printf("ERROR: %s has %d faces (= %d vertices), MAX_VERTICES is %d\n",
+            filename, mesh->num_faces, mesh->num_vertices, MAX_VERTICES);
+        UnloadMesh(mesh);
+        return NULL;
+    }
+
+    printf("[FILE] Model %s is loaded: %d vertices, %d faces, %d texture coords, %d normals (MD2 frame 0)\n",
+        filename, mesh->num_vertices, mesh->num_faces,
+        mesh->num_texture_coordinates, mesh->num_normals);
+
+        {
+        float minu = 1e30f, minv = 1e30f, maxu = -1e30f, maxv = -1e30f;
+        int j;
+        for (j = 0; j < mesh->num_texture_coordinates; j++) {
+            float u = mesh->texture_coordinates[j * 2 + 0];
+            float v = mesh->texture_coordinates[j * 2 + 1];
+            if (u < minu) minu = u;
+            if (v < minv) minv = v;
+            if (u > maxu) maxu = u;
+            if (v > maxv) maxv = v;
+        }
+        printf("[FILE] MD2 %s: UV range u=[%.3f..%.3f] v=[%.3f..%.3f]\n",
+            filename, minu, maxu, minv, maxv);
+    }
+
+    return mesh;
+}

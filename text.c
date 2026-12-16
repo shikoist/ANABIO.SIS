@@ -21,7 +21,7 @@ int LoadFont(const char* filename, Font* font)
     texture.tmu = 0;
     //strncpy(&texture.filename, filename, sizeof(filename));
 
-    if (LoadTexture(filename, &texture) != 0)
+    if (LoadTextureFrom3DF(filename, &texture) != 0)
         return -1;
 
     font->grTexInfo = texture.grTexInfo;

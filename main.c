@@ -22,6 +22,7 @@
 
 #include "MAIN.H"
 
+#include "light.h"
 #include "mesh.h"
 #include "keyboard.h"
 #include "MOUSE.H"
@@ -39,10 +40,12 @@
 #include "GAME_HUB.H"
 #include "GAME_00.H"
 #include "GAME_01.H"
+#include "GAME_ART.H"
 
 unsigned int build = 0;
 
-unsigned int current_screen = 0;
+unsigned int current_screen = 2;
+unsigned int old_current_screen = 2;
 
 
 
@@ -488,7 +491,7 @@ int main()
 
    grCullMode(GR_CULL_DISABLE); // All triangles are visible
    // grCullMode(GR_CULL_POSITIVE); // Visible triangles clockwise
-   // grCullMode(GR_CULL_NEGATIVE); // Visible triangles counterclockwise - standard for Blender
+   //grCullMode(GR_CULL_NEGATIVE); // Visible triangles counterclockwise - standard for Blender
 
    delay(1);
 
@@ -522,7 +525,7 @@ int main()
       return -1;
    }
 
-   game_hub_start();
+   //game_hub_start();
    //game_01_start();
 
    // Main rendering loop
@@ -573,15 +576,120 @@ int main()
 
       prev_ticks = curr_ticks;
 
+      // All global engine's keyboard shortcuts here
+      
+      // F6 wirefrane mode on/off
+      // To be pressed only once for F6
+      if (key_states[KEY_F6] == 1 && key_states_prev[KEY_F6] == 0) {
+         if (camera.wireframe_mode == 0) {
+            camera.wireframe_mode = 1;
+         }
+         else {
+            camera.wireframe_mode = 0;
+         }
+         key_states_prev[KEY_F6] = 1;
+      }
+      if (key_states[KEY_F6] == 0) {
+         key_states_prev[KEY_F6] = 0;
+      }
+
+      // F7 Shading mode: off, flat, gouraud
+      if (key_states[KEY_F7] == 1 && key_states_prev[KEY_F7] == 0) {
+      
+         lighting_mode = (lighting_mode + 1) % 3;
+         printf("[LIGHT] mode = %d\n", lighting_mode);
+
+         key_states_prev[KEY_F7] = 1;
+      }
+      if (key_states[KEY_F7] == 0) {
+         key_states_prev[KEY_F7] = 0;
+      }
+
+      // Keyboard 1 = Change to Scene 1
+      if (key_states[KEY_1] == 1 && key_states_prev[KEY_1] == 0) {
+      
+         current_screen = 0;
+         printf("[MAIN] CurrentScreen = %d\n", current_screen);
+
+         key_states_prev[KEY_1] = 1;
+      }
+      if (key_states[KEY_1] == 0) {
+         key_states_prev[KEY_1] = 0;
+      }
+
+      // Keyboard 2 = Change to Scene 2
+      if (key_states[KEY_2] == 1 && key_states_prev[KEY_2] == 0) {
+      
+         current_screen = 1;
+         printf("[MAIN] CurrentScreen = %d\n", current_screen);
+
+         key_states_prev[KEY_2] = 1;
+      }
+      if (key_states[KEY_2] == 0) {
+         key_states_prev[KEY_2] = 0;
+      }
+
+      // Keyboard 3 = Change to Scene 3
+      if (key_states[KEY_3] == 1 && key_states_prev[KEY_3] == 0) {
+      
+         current_screen = 2;
+         printf("[MAIN] CurrentScreen = %d\n", current_screen);
+
+         key_states_prev[KEY_3] = 1;
+      }
+      if (key_states[KEY_3] == 0) {
+         key_states_prev[KEY_3] = 0;
+      }
+
+      // On changins screen we run starting functions
+      if (current_screen != old_current_screen)
+      {
+         old_current_screen = current_screen;
+         switch (current_screen)
+         {
+            case 0: {
+               game_hub_start();
+               break;
+            }
+
+            case 1: {
+               game_00_start();
+               break;
+            }
+
+            case 2: {
+               game_art_start();
+               break;
+            }
+            
+            default:
+            {
+               break;
+            }
+         }
+
+      }
+
       switch (current_screen) {
          case 0: {
             if (game_hub_update() == -2) {
                exit_now = 1;
+               game_hub_clear();
             };
             break;
          }
          case 1: {
-            game_01_update();
+            if (game_00_update() == -2) {
+               exit_now = 1;
+               game_00_clear();
+            };
+            break;
+         }
+         case 2: {
+            if (game_art_update() == -2) {
+               exit_now = 1;
+               game_art_clear();
+            };
             break;
          }
       }
@@ -605,8 +713,14 @@ int main()
          "Mouse: %d | x: %d | y: %d", mouse.visible, mouse.x, mouse.y);
 
       DrawTextF(&fpsFont, 8.0f, 8 + 16*7, COLOR_CYAN, 
-         "nan: %d, area: %d, oow: %d",
+         "nan:%d ar:%d oow:%d",
          nan_count, skip_area_count, skip_oow_count);
+      DrawTextF(&fpsFont, 8.0f, 8 + 16*8, COLOR_CYAN, 
+         "dgn:%d skn:%d bnd:%d uv:%d",
+         skip_degenerated_count, skip_skinny_count, skip_bounds_count, skip_uv_count);
+
+
+
 
       // Mouse?!
       // Draw a simple cross at the mouse position (to see that the coordinates are live)
@@ -634,7 +748,7 @@ int main()
       if (exit_now == 1) break;
    }
    
-   game_00_clear();
+   //game_00_clear();
 
    safe_shutdown(); puts("safe_shutdown()");
    

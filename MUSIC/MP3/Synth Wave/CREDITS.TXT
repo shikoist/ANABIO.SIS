@@ -1,0 +1,21 @@
+Title:
+    Synth Wave
+
+Author:
+    Pro Sensory
+
+URL:
+    https://opengameart.org/content/synth-wave
+
+License(s):
+    * CC0 ( http://creativecommons.org/publicdomain/zero/1.0/legalcode )
+
+Copyright/Attribution Notice:
+    just include my name, Alex McCulloch. This is not mandatory.
+
+File(s):
+    * Synth Wave.mp3
+
+----------------------------------------
+
+
