@@ -1,0 +1,54 @@
+Build number: 802
+init_fast_math()
+New Timer frequency: 1165.23 Hz
+keyboard_init()
+[MOUSE] Driver found, buttons: 3
+mouse_init()
+timer_init()
+[INIT] We want THE 3D GRAPHIX from 3dfx Voodoo!
+grGlideInit() OK
+grSstSelect(0) OK
+grSstWinOpen OK
+Found TMUs: 1
+[INIT] We want THE MUSIC from Sound Blaster!
+[SETUP] BLASTER parsed: A220 I7 D1 T5
+[IRQ] Handler installed for IRQ 7 (vector 0x0F)
+[DPMI] Allocated 4096 bytes, segment 11BE, selector 0228
+[DPMI] Allocated 4096 bytes, segment 12BF, selector 0230
+[DSP] Reset start...
+
+[DSP] Reset response: 0xAA (waiting 0xAA)
+[DSP] Reset OK
+
+[DSP] Request version (0xE1)
+[DSP] Version: 3.02
+[DSP] Setting sample rate 22050 Hz (DSP v3.02)
+[SB Pro] Time Constant: 0xE9 (effective rate ~22050 Hz)
+[FONT] Loaded TEXTURES\font.3df at address 0
+[MEM] Allocated 3704400 bytes for MUSIC/XMAS.WAV (2 ch, 22050 Hz)
+[FILE] PCX texture MODELS\YOLKA.PCX loaded: 256x256 (scaled to: 256x256) (24-bit RGB) RGB565 at TMU0
+[FILE] PCX texture MODELS\horse.pcx loaded: 468x151 (scaled to: 256x128) (8-bit palette) RGB565 at TMU0
+[FILE] Calculating MODELS\YOLKA.OBJ : 40 vertices, 68 faces, 106 texture coords, 27 normals
+[FILE] Model MODELS\YOLKA.OBJ is loaded: 204 vertices, 68 faces, 106 texture coords, 27 normals
+[FILE] Loading MODELS\horse.md2 ...
+[FILE] MD2 MODELS\horse.md2: 346 vertices, 690 triangles, 2070 st coords, 12 frames, skin 468x151
+[MD2] frame 0: 'stand01'
+[MD2] frame 1: 'stand02'
+[MD2] frame 2: 'stand03'
+[MD2] frame 3: 'stand04'
+[MD2] frame 4: 'stand05'
+[MD2] frame 5: 'stand06'
+[MD2] frame 6: 'stand07'
+[MD2] frame 7: 'stand08'
+[MD2] frame 8: 'stand09'
+[MD2] frame 9: 'stand10'
+[MD2] frame 10: 'stand11'
+[MD2] frame 11: 'stand12'
+[FILE] MD2 MODELS\horse.md2: bbox 124.5 x 24.8 x 83.1 units, normalized by 0.0241
+[FILE] Model MODELS\horse.md2 is loaded: 2070 vertices, 690 faces, 12 frames (MD2)
+
+[DPMI] Freed selector 0228
+
+[DPMI] Freed selector 0230
+[IRQ] Handler removed
+safe_shutdown()

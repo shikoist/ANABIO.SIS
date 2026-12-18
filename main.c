@@ -45,7 +45,7 @@
 unsigned int build = 0;
 
 unsigned int current_screen = 2;
-unsigned int old_current_screen = 2;
+unsigned int old_current_screen = 0;
 
 
 
@@ -713,8 +713,8 @@ int main()
          "Mouse: %d | x: %d | y: %d", mouse.visible, mouse.x, mouse.y);
 
       DrawTextF(&fpsFont, 8.0f, 8 + 16*7, COLOR_CYAN, 
-         "nan:%d ar:%d oow:%d",
-         nan_count, skip_area_count, skip_oow_count);
+         "nan:%d ar:%d ar2:%d oow:%d",
+         nan_count, skip_area_count, skip_area_count2, skip_oow_count);
       DrawTextF(&fpsFont, 8.0f, 8 + 16*8, COLOR_CYAN, 
          "dgn:%d skn:%d bnd:%d uv:%d",
          skip_degenerated_count, skip_skinny_count, skip_bounds_count, skip_uv_count);

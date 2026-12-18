@@ -183,7 +183,7 @@ int game_art_update() {
       int fb = (fa + 1) % horseMesh->md2_num_frames;
       float t = ft - (float)fa;
 
-      //SetMeshFrame(horseMesh, fa, fb, t);
+      SetMeshFrame(horseMesh, fa, fb, t);
    }
    DrawMesh(horseMesh, &horseTexture, 0, 0, 0, 0, local_time * 30, 0, 1, 1, 1);
    

@@ -7,6 +7,7 @@
 extern int triangles_drawn;
 extern int nan_count;
 extern int skip_area_count;
+extern int skip_area_count2;
 extern int skip_oow_count;
 extern int skip_degenerated_count; // счётчик вырожденных треугольников
 extern int skip_skinny_count;    // слишком тощий

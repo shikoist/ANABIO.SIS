@@ -31,6 +31,7 @@ int nan_count = 0;
 int skip_oow_count = 0;
 int skip_degenerated_count = 0; // вырожденные треугольники
 int skip_area_count = 0;      // вырожденная экранная площадь
+int skip_area_count2 = 0;      // вырожденная экранная площадь
 int skip_skinny_count = 0;    // слишком тощий
 int skip_bounds_count = 0;    // огромные координаты вершин
 int skip_uv_count = 0;        // огромные UV
@@ -1032,6 +1033,15 @@ Mesh* LoadMeshFromMD2(const char* filename)
         return NULL;
     }
 
+    /* Смотрим имена кадров — там иногда прячется автор модели */
+    for (i = 0; i < mesh->md2_num_frames; i++) {
+        const unsigned char* p = mesh->md2_frames + i * mesh->md2_framesize;
+        char namebuf[17];
+        memcpy(namebuf, p + 24, 16);   /* scale(12) + translate(12) = 24 байта */
+        namebuf[16] = 0;
+        printf("[MD2] frame %d: '%s'\n", i, namebuf);
+    }
+
     /* Раскрытые буферы — 3 вершины на треугольник */
     mesh->grVertices = malloc(header.num_tris * 3 * sizeof(GrVertex));
     mesh->indices_vertices = malloc(header.num_tris * 3 * sizeof(int));
@@ -1503,17 +1513,25 @@ void DrawMesh(Mesh* mesh, Texture* texture, float pos_x, float pos_y, float pos_
             dx3 = screen[2].x - screen[1].x;
             dy3 = screen[2].y - screen[1].y;
 
-            // Если любая сторона слишком длинная (Voodoo зависает на клиппинге огромных треугольников)
-            // if (fabs(dx1) > 10000.0f || fabs(dy1) > 10000.0f ||
-            //     fabs(dx2) > 10000.0f || fabs(dy2) > 10000.0f ||
-            //     fabs(dx3) > 10000.0f || fabs(dy3) > 10000.0f) {
-            //     skip_area_count++; // или заведите отдельный счетчик skip_long_count
-            //     ok = 0;
-            // }
+            //Если любая сторона слишком длинная (Voodoo зависает на клиппинге огромных треугольников)
+            if (fabs(dx1) > 10000.0f || fabs(dy1) > 10000.0f ||
+                fabs(dx2) > 10000.0f || fabs(dy2) > 10000.0f ||
+                fabs(dx3) > 10000.0f || fabs(dy3) > 10000.0f) {
+                skip_area_count2++; // или заведите отдельный счетчик skip_long_count
+                ok = 0;
+            }
 
+            /* Fixed another hardware freeze */
+            /* Voodoo 1 triangle setup engine hangs on near-degenerate triangles:
+            * gradients are computed by dividing by 2*area, and sub-pixel area
+            * overflows the internal counters, locking the FIFO forever.
+            * DOSBox does not reproduce this. Verified empirically: threshold 0.1
+            * freezes real hardware in ~2 seconds, 1.0 runs indefinitely.
+            * Triangles below this area are invisible anyway (< 1 pixel). */
+            #define VOODOO_MIN_TRI_AREA 1.0f
             area = (screen[1].x - screen[0].x) * (screen[2].y - screen[0].y)
                     - (screen[2].x - screen[0].x) * (screen[1].y - screen[0].y);
-            if (fabs(area) < 0.0001f) {
+            if (fabs(area) < VOODOO_MIN_TRI_AREA) {
                 ok = 0;   // вырожденный — пропускаем
                 skip_area_count++;
             }

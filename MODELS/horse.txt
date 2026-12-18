@@ -1,0 +1,11 @@
+horse.md2 / horse.pcx
+Source: telias.gr — "Free the models" (MD2 models section)
+Download URL: https://telias.gr/zipsz/models_md2/horse.zip
+Downloaded: 2026-12-16
+License: "All the content is free for any use"
+         (site-wide statement, telias.gr main page)
+CRC32:   F92A26D5
+MD5:     F1A735759A85AD549BF4DFD2AED3CBBB
+SHA-1:   A60081ADB847D59A1984E33B277652B22D2D631E
+SHA-256: D6720EFE135F7C6FA6CE61B87603C05F1F3796DBEEACBAA2D2508FEBE5633623
+Original author: unknown — no attribution info on the source site
